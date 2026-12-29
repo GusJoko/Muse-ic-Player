@@ -34,16 +34,10 @@
           <span>Muse</span>
         </a>
         <div class="nav-links">
+          <a href="#intro">Overview</a>
           <a href="#views">Interface</a>
           <a href="#island">Dynamic Island</a>
-          <a href="#details">Architecture</a>
-          <a href="https://github.com/GusJoko/Muse-ic-Player" target="_blank" rel="noopener">GitHub</a>
-          <a
-            class="btn btn-primary btn-sm magnetic"
-            href="https://github.com/GusJoko/Muse-ic-Player/releases/download/v0.1.0/Muse_0.1.0_x64-setup.exe"
-          >
-            Download
-          </a>
+          <a href="#details">Features</a>
         </div>
       </nav>
     </header>
@@ -52,31 +46,19 @@
       <section class="hero container">
         <div class="hero-copy">
           <h1 class="hero-title">
-            <span class="reveal-mask"><span class="reveal-line">Music, without</span></span>
-            <span class="reveal-mask"><span class="reveal-line accent-line">the weight.</span></span>
+            <span class="reveal-mask"><span class="reveal-line">Meet Muse.</span></span>
+            <span class="reveal-mask"><span class="reveal-line accent-line">Music, without the weight.</span></span>
           </h1>
           <p class="lead hero-reveal">
-            Lossless local audio, synced lyrics, and a native Win32 Dynamic Island.
+            A quiet Windows desktop player built with Rust and Svelte 5.
           </p>
           <div class="hero-actions hero-reveal">
-            <a
-              class="btn btn-primary magnetic"
-              href="https://github.com/GusJoko/Muse-ic-Player/releases/download/v0.1.0/Muse_0.1.0_x64-setup.exe"
-            >
+            <a class="btn btn-primary magnetic" href="#intro">
+              Explore Muse
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3v12" />
-                <path d="m7 10 5 5 5-5" />
-                <path d="M5 20h14" />
+                <path d="M12 5v14" />
+                <path d="m19 12-7 7-7-7" />
               </svg>
-              Download for Windows
-            </a>
-            <a
-              class="btn btn-ghost magnetic"
-              href="https://github.com/GusJoko/Muse-ic-Player"
-              target="_blank"
-              rel="noopener"
-            >
-              View source
             </a>
           </div>
         </div>
@@ -91,6 +73,19 @@
               height="950"
             />
           </figure>
+        </div>
+
+        <p class="scroll-cue hero-reveal" aria-hidden="true">Scroll to discover</p>
+      </section>
+
+      <section id="intro" class="section container intro-story">
+        <div class="intro-block scroll-reveal">
+          <h2>Built for people who still care how music feels on desktop.</h2>
+          <p class="intro-lead">
+            Most desktop players force a choice between bloated browser tabs and dated local
+            utilities. Muse brings lossless local playback, synchronized lyrics, and optional
+            personal streaming together inside one calm Blue Liquid Glass surface.
+          </p>
         </div>
       </section>
 
@@ -117,7 +112,7 @@
 
       <section id="views" class="section container">
         <div class="section-head scroll-reveal">
-          <h2>Designed to stay out of the way.</h2>
+          <h2>Every screen stays out of the way.</h2>
           <div class="switcher" role="tablist" aria-label="Muse screens">
             <button type="button" role="tab" class="tab active" aria-selected="true" data-view="live">
               Live Stats
@@ -198,7 +193,7 @@
 
       <section id="details" class="section container">
         <div class="section-head scroll-reveal">
-          <h2>Built with Rust for everyday Windows listening.</h2>
+          <h2>Engineered in Rust from audio thread to tray.</h2>
         </div>
 
         <div class="bento-grid">
@@ -247,9 +242,9 @@
         </div>
       </section>
 
-      <section class="section container closing">
-        <div class="closing-panel spotlight scroll-reveal">
-          <h2>Ready for Windows 10 and 11.</h2>
+      <section id="download" class="section container closing">
+        <div class="closing-panel spotlight" id="download-climax">
+          <h2>Ready to listen on Windows?</h2>
           <p class="body-copy">
             Muse v0.1.0 ships as a 37.6 MB x64 installer with libmpv included. On first launch, if
             Windows SmartScreen warns about an unsigned community build, click More info and Run
@@ -260,17 +255,23 @@
               class="btn btn-primary magnetic"
               href="https://github.com/GusJoko/Muse-ic-Player/releases/download/v0.1.0/Muse_0.1.0_x64-setup.exe"
             >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 20h14" />
+              </svg>
               Download Muse v0.1.0
             </a>
             <a
               class="btn btn-ghost magnetic"
-              href="https://github.com/GusJoko/Muse-ic-Player/releases"
+              href="https://github.com/GusJoko/Muse-ic-Player"
               target="_blank"
               rel="noopener"
             >
-              All releases
+              View on GitHub
             </a>
           </div>
+          <p class="install-meta">Windows 10 and 11 (x64), NSIS setup, GPL-3.0 open source</p>
         </div>
       </section>
     </main>

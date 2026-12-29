@@ -335,6 +335,30 @@ h3 {
   height: auto;
 }
 
+.scroll-cue {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.intro-story {
+  padding-block: 96px;
+}
+
+.intro-block {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.intro-lead {
+  margin: 0;
+  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
 /* Marquee capability ribbon */
 .marquee-band {
   width: 100%;
@@ -591,7 +615,7 @@ h3 {
 .closing-panel {
   position: relative;
   overflow: hidden;
-  padding: 56px 36px;
+  padding: 64px 36px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border-strong);
   background: var(--color-glass);
@@ -602,6 +626,12 @@ h3 {
   align-items: center;
   text-align: center;
   gap: 16px;
+}
+
+.install-meta {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
 }
 
 /* Footer */

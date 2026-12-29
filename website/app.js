@@ -402,4 +402,18 @@
       once: true,
     },
   });
+
+  // Final download climax reveal once the user reaches the end of the story
+  gsap.from("#download-climax", {
+    y: 56,
+    opacity: 0,
+    scale: 0.94,
+    duration: 0.95,
+    ease: "power3.out",
+    scrollTrigger: {
+      trigger: "#download",
+      start: "top 80%",
+      once: true,
+    },
+  });
 })();
