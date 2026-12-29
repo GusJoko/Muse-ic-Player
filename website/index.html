@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Muse: Windows Desktop Music Player</title>
+    <meta
+      name="description"
+      content="A lightweight Windows desktop music player built with Tauri 2, Svelte 5, and Rust. Lossless local playback, synced lyrics, and a native Win32 Dynamic Island."
+    />
+    <link rel="icon" type="image/png" href="./assets/muse-icon.png" />
+    <meta property="og:title" content="Muse: Windows Desktop Music Player" />
+    <meta
+      property="og:description"
+      content="Lossless local playback, synced lyrics with romanization and translation, and a native Win32 Dynamic Island."
+    />
+    <meta property="og:image" content="./assets/app-live.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+
+    <header class="nav-wrap">
+      <nav class="container nav" aria-label="Primary">
+        <a class="brand" href="#top">
+          <img src="./assets/muse-icon.png" alt="" width="28" height="28" />
+          <span>Muse</span>
+        </a>
+        <div class="nav-links">
+          <a href="#views">Interface</a>
+          <a href="#island">Dynamic Island</a>
+          <a href="#details">Details</a>
+          <a href="https://github.com/GusJoko/Muse-ic-Player" target="_blank" rel="noopener">GitHub</a>
+          <a
+            class="btn btn-primary btn-sm"
+            href="https://github.com/GusJoko/Muse-ic-Player/releases/download/v0.1.0/Muse_0.1.0_x64-setup.exe"
+          >
+            Download
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero container">
+        <div class="hero-copy">
+          <h1>Music, without the weight.</h1>
+          <p class="lead">
+            Lossless local audio, synced lyrics, and a native Win32 Dynamic Island.
+          </p>
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/GusJoko/Muse-ic-Player/releases/download/v0.1.0/Muse_0.1.0_x64-setup.exe"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 20h14" />
+              </svg>
+              Download for Windows
+            </a>
+            <a
+              class="btn btn-ghost"
+              href="https://github.com/GusJoko/Muse-ic-Player"
+              target="_blank"
+              rel="noopener"
+            >
+              View source
+            </a>
+          </div>
+        </div>
+
+        <figure class="hero-stage">
+          <img
+            src="./assets/app-live.png"
+            alt="Real Muse desktop app running on Windows 11 showing Listening Stats, playlists, Top Tracks, Top Artists, and the floating Liquid Glass playback capsule"
+            width="1475"
+            height="950"
+          />
+        </figure>
+      </section>
+
+      <section id="views" class="section container">
+        <div class="section-head">
+          <h2>Designed to stay out of the way.</h2>
+          <div class="switcher" role="tablist" aria-label="Muse screens">
+            <button type="button" role="tab" class="tab active" aria-selected="true" data-view="live">
+              Live Stats
+            </button>
+            <button type="button" role="tab" class="tab" aria-selected="false" data-view="lyrics">
+              Now Playing
+            </button>
+            <button type="button" role="tab" class="tab" aria-selected="false" data-view="home">
+              Home
+            </button>
+            <button type="button" role="tab" class="tab" aria-selected="false" data-view="library">
+              Library
+            </button>
+            <button type="button" role="tab" class="tab" aria-selected="false" data-view="settings">
+              Settings
+            </button>
+          </div>
+        </div>
+
+        <div class="viewer">
+          <figure class="viewer-frame">
+            <img
+              id="view-img"
+              src="./assets/app-live.png"
+              alt="Real Muse desktop app running on Windows 11 showing Listening Stats, playlists, Top Tracks, Top Artists, and the floating playback capsule"
+              width="1475"
+              height="950"
+              loading="lazy"
+            />
+          </figure>
+          <p id="view-caption" class="viewer-caption">
+            Real capture from Muse running on Windows 11: monthly Listening Stats, top tracks and
+            artists stored strictly in local SQLite, and the floating Liquid Glass playback capsule.
+          </p>
+        </div>
+      </section>
+
+      <section id="island" class="section container split">
+        <div class="split-copy">
+          <h2>A Dynamic Island built in native Win32.</h2>
+          <p class="body-copy">
+            Instead of spawning a second browser window, Muse draws its solid-black floating notch
+            directly with Win32 and GDI+. It uses around 1 to 2 MB of memory, keeps focus untouched,
+            and hides automatically during fullscreen games or videos.
+          </p>
+          <ul class="clean-list">
+            <li>Live waveform pill with instant hover expansion</li>
+            <li>Interactive seekbar, transport controls, hover volume, and Like toggle</li>
+            <li>Quick tuck into a tiny top sliver with a 3-second hover unhide</li>
+          </ul>
+        </div>
+
+        <div class="island-showcase" aria-label="Native Dynamic Island states">
+          <div class="island-item">
+            <span class="caption">Compact pill</span>
+            <img
+              class="island-img"
+              src="./assets/island-pill.png"
+              alt="Muse solid-black Dynamic Island compact pill with album art, track title, waveform, and pause control"
+              width="672"
+              height="120"
+              loading="lazy"
+            />
+          </div>
+          <div class="island-item">
+            <span class="caption">Expanded notch</span>
+            <img
+              class="island-img"
+              src="./assets/island-expanded.png"
+              alt="Muse solid-black Dynamic Island expanded notch with seekbar, playback controls, next track, and queue preview"
+              width="672"
+              height="488"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section id="details" class="section container">
+        <div class="section-head">
+          <h2>Built with Rust for everyday Windows listening.</h2>
+        </div>
+
+        <div class="index-grid">
+          <article class="index-row">
+            <h3>Lossless local audio</h3>
+            <p>
+              Offline playback for FLAC, WAV, MP3, M4A, and OGG through a dedicated Rust audio
+              thread, with embedded artwork caching and SQLite library scans.
+            </p>
+          </article>
+          <article class="index-row">
+            <h3>Optional streaming</h3>
+            <p>
+              Connect your own Navidrome or Jellyfin server, import public Spotify playlist
+              metadata, or opt into unofficial YouTube Music streaming (off by default).
+            </p>
+          </article>
+          <article class="index-row">
+            <h3>Smart search and shuffle</h3>
+            <p>
+              Relevance re-ranking keeps studio originals above unwanted covers or nightcore
+              versions, while Like and early-skip affinity guides recommendations.
+            </p>
+          </article>
+          <article class="index-row">
+            <h3>Windows 11 integration</h3>
+            <p>
+              Hardware media keys and lock-screen controls via SMTC, global hotkeys, optional
+              Discord Rich Presence, and WebView2 suspension when tucked in the tray.
+            </p>
+          </article>
+          <article class="index-row">
+            <h3>Private by design</h3>
+            <p>
+              Zero telemetry and zero bundled secrets. Provider credentials live in Windows
+              Credential Manager, and listening stats stay strictly on your machine.
+            </p>
+          </article>
+          <article class="index-row">
+            <h3>Simple installer</h3>
+            <p>
+              Download the single NSIS setup file from GitHub Releases with libmpv already
+              included. No terminal setup or 7-Zip required.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section container closing">
+        <div class="closing-panel">
+          <h2>Ready for Windows 10 and 11.</h2>
+          <p class="body-copy">
+            Muse v0.1.0 ships as a 37.6 MB x64 installer with libmpv included. On first launch, if
+            Windows SmartScreen warns about an unsigned community build, click More info and Run
+            anyway.
+          </p>
+          <div class="hero-actions">
+            <a
+              class="btn btn-primary"
+              href="https://github.com/GusJoko/Muse-ic-Player/releases/download/v0.1.0/Muse_0.1.0_x64-setup.exe"
+            >
+              Download Muse v0.1.0
+            </a>
+            <a
+              class="btn btn-ghost"
+              href="https://github.com/GusJoko/Muse-ic-Player/releases"
+              target="_blank"
+              rel="noopener"
+            >
+              All releases
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="container footer">
+      <div class="footer-top">
+        <a class="brand" href="#top">
+          <img src="./assets/muse-icon.png" alt="" width="24" height="24" />
+          <span>Muse</span>
+        </a>
+        <div class="footer-links">
+          <a href="https://github.com/GusJoko/Muse-ic-Player" target="_blank" rel="noopener">Source</a>
+          <a href="https://github.com/GusJoko/Muse-ic-Player/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="https://github.com/GusJoko/Muse-ic-Player/blob/main/LICENSE" target="_blank" rel="noopener">GPL-3.0</a>
+          <a href="https://github.com/GusJoko/Muse-ic-Player/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Notices</a>
+          <a href="https://github.com/GusJoko" target="_blank" rel="noopener">@GusJoko</a>
+        </div>
+      </div>
+      <p class="disclaimer">
+        Optional YouTube Music integration uses an unofficial API, ships disabled by default, and
+        never downloads or stores copyrighted audio. Muse is not affiliated with Google, YouTube,
+        Spotify, Navidrome, Jellyfin, or Discord.
+      </p>
+    </footer>
+
+    <script>
+      const views = {
+        live: {
+          src: "./assets/app-live.png",
+          alt: "Real Muse desktop app running on Windows 11 showing Listening Stats, playlists, Top Tracks, Top Artists, and the floating playback capsule",
+          caption:
+            "Real capture from Muse running on Windows 11: monthly Listening Stats, top tracks and artists stored strictly in local SQLite, and the floating Liquid Glass playback capsule.",
+        },
+        lyrics: {
+          src: "./assets/now-playing-lyrics.png",
+          alt: "Muse Now Playing view with word-synced lyrics, timing offset, and OPUS 48 kHz 141 kbps readout",
+          caption:
+            "Line- and word-synced lyrics with per-track timing offset, inline Romaji or Hangul romanization, and Indonesian or English translation cached locally in SQLite (FigCraft canvas).",
+        },
+        home: {
+          src: "./assets/home.png",
+          alt: "Muse Home screen showing the Blue Liquid Glass layout, Continue Listening card, song mixes, and floating playback capsule",
+          caption:
+            "Continue listening, song mixes, mood chips, and context actions floated over a deep ocean Blue Liquid Glass canvas with a compact bottom capsule (FigCraft canvas).",
+        },
+        library: {
+          src: "./assets/library.png",
+          alt: "Muse Library view showing lossless tracks, format badges, albums, artists, folders, and side lyrics panel",
+          caption:
+            "Browse local songs, albums, artists, and folders with real format badges alongside an overlay lyrics panel that never reflows your queue (FigCraft canvas).",
+        },
+        settings: {
+          src: "./assets/settings-island.png",
+          alt: "Muse Settings view showing Dynamic Island controls, opt-in streaming integrations, lyrics priority, and solid-black island previews",
+          caption:
+            "Control the native Win32 Dynamic Island, global hotkeys, opt-in streaming providers, 11-source lyrics priority, and blur performance from one screen (FigCraft canvas).",
+        },
+      };
+
+      const img = document.getElementById("view-img");
+      const caption = document.getElementById("view-caption");
+      const tabs = document.querySelectorAll(".tab");
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const key = tab.getAttribute("data-view");
+          const next = views[key];
+          if (!next || !img || !caption) return;
+
+          tabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle("active", active);
+            t.setAttribute("aria-selected", String(active));
+          });
+
+          img.classList.add("swapping");
+          window.setTimeout(() => {
+            img.src = next.src;
+            img.alt = next.alt;
+            caption.textContent = next.caption;
+            img.classList.remove("swapping");
+          }, 120);
+        });
+      });
+    </script>
+  </body>
+</html>
