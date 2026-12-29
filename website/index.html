@@ -10,17 +10,26 @@
       content="Explore Muse in interactive 3D: lossless local playback, word-synced lyrics with Romaji and translation, Rust audio engine, and a native Win32 Dynamic Island."
     />
     <link rel="icon" type="image/png" href="./assets/muse-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://gusjoko.github.io/Muse-ic-Player/" />
     <meta property="og:title" content="Muse: Windows Desktop Music Player" />
     <meta
       property="og:description"
       content="Explore Muse in interactive 3D: lossless local audio, synced lyrics, and a native Win32 Dynamic Island."
     />
-    <meta property="og:image" content="./assets/app-live.png" />
+    <meta property="og:image" content="https://gusjoko.github.io/Muse-ic-Player/assets/app-live.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Muse: Windows Desktop Music Player" />
+    <meta
+      name="twitter:description"
+      content="Lossless local audio, word-synced lyrics, and a native Win32 Dynamic Island."
+    />
+    <meta name="twitter:image" content="https://gusjoko.github.io/Muse-ic-Player/assets/app-live.png" />
     <link rel="stylesheet" href="./styles.css" />
     <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
     <script defer src="./app.js"></script>
   </head>
   <body>
@@ -73,9 +82,41 @@
             Lossless local audio, synced lyrics, native Win32 notch
           </p>
           <p class="lead hero-reveal">
-            Click any hotspot on the live Muse window to fly straight into its breakdown, or scroll
-            to pull the entire app apart in 3D.
+            <span class="copy-desktop">
+              Click any hotspot on the live Muse window to fly straight into its breakdown, or
+              scroll to pull the entire app apart in 3D.
+            </span>
+            <span class="copy-mobile">
+              Scroll to explore Muse’s 3D architecture, solid-black Win32 Dynamic Island, synced
+              lyrics, and lossless Rust engine.
+            </span>
           </p>
+
+          <div class="hero-foot hero-reveal">
+            <div class="hero-cta-row">
+              <a
+                class="btn btn-primary magnetic"
+                href="https://github.com/GusJoko/Muse-ic-Player/releases/download/v0.1.0/Muse_0.1.0_x64-setup.exe"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                Download for Windows
+              </a>
+              <button type="button" class="btn btn-ghost magnetic" data-jump="#film">
+                Watch 18s Film
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v14l11-7-11-7Z" />
+                </svg>
+              </button>
+              <button type="button" class="scroll-link" data-jump="#teardown">
+                Dissect in 3D
+              </button>
+            </div>
+            <span class="scroll-hint">Windows 10 and 11 (x64) installer, v0.1.0, GPL-3.0</span>
+          </div>
         </div>
 
         <div class="hero-3d-wrap">
@@ -129,25 +170,6 @@
               <span class="hotspot-tag">Rust Audio Engine</span>
             </button>
           </div>
-        </div>
-
-        <div class="hero-foot hero-reveal">
-          <div class="hero-cta-row">
-            <button type="button" class="btn btn-primary magnetic" data-jump="#film">
-              Watch 18s Film
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M8 5.14v14l11-7-11-7Z" />
-              </svg>
-            </button>
-            <button type="button" class="btn btn-ghost magnetic" data-jump="#teardown">
-              Dissect in 3D
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 5v14" />
-                <path d="m19 12-7 7-7-7" />
-              </svg>
-            </button>
-          </div>
-          <span class="scroll-hint">Scroll to explode every layer</span>
         </div>
       </section>
 
@@ -338,7 +360,21 @@
             </div>
 
             <div class="island-theater" id="island-theater">
-              <div class="island-sliver-bar" id="di-sliver" aria-hidden="true"></div>
+              <div class="desktop-bezel-mock" id="di-sliver-stage">
+                <div class="bezel-wallpaper" aria-hidden="true">
+                  <div class="bezel-top-edge">
+                    <div class="island-sliver-bar" id="di-sliver"></div>
+                  </div>
+                  <div class="bezel-app-ghost">
+                    <span></span>
+                    <span></span>
+                  </div>
+                  <div class="bezel-footer-row">
+                    <span class="bezel-caption">Top screen edge, 112x10 px sliver</span>
+                    <span class="bezel-taskbar"></span>
+                  </div>
+                </div>
+              </div>
               <figure class="di-card" id="di-pill">
                 <img
                   src="./assets/island-pill.png"
@@ -538,6 +574,17 @@
           <div class="climax-actions">
             <a
               class="btn btn-primary magnetic"
+              href="https://github.com/GusJoko/Muse-ic-Player/releases/download/v0.1.0/Muse_0.1.0_x64-setup.exe"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Download for Windows
+            </a>
+            <a
+              class="btn btn-ghost magnetic"
               href="https://github.com/GusJoko/Muse-ic-Player"
               target="_blank"
               rel="noopener"
@@ -546,14 +593,6 @@
                 <path d="M12 2.25 14.92 8.16l6.53.95-4.72 4.6 1.11 6.5L12 17.14l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.25Z" />
               </svg>
               Star on GitHub
-            </a>
-            <a
-              class="btn btn-ghost magnetic"
-              href="https://github.com/GusJoko/Muse-ic-Player/releases"
-              target="_blank"
-              rel="noopener"
-            >
-              Browse Releases
             </a>
           </div>
           <p class="install-meta">Windows 10 and 11 (x64), NSIS installer, GPL-3.0 open source</p>

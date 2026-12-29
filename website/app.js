@@ -56,6 +56,7 @@
   const stateBtns = Array.from(document.querySelectorAll(".state-btn"));
   const islandNoteEl = document.getElementById("island-state-note");
   const diSliver = document.getElementById("di-sliver");
+  const diSliverStage = document.getElementById("di-sliver-stage");
   const diPill = document.getElementById("di-pill");
   const diExpanded = document.getElementById("di-expanded");
 
@@ -68,17 +69,18 @@
     if (islandNoteEl) islandNoteEl.textContent = islandNotes[idx] || islandNotes[0];
 
     if (animate && window.gsap && !reduced) {
-      window.gsap.to(diSliver, { scaleX: idx === 0 ? 1.25 : 0.9, opacity: idx === 0 ? 1 : 0.45, duration: 0.4 });
+      window.gsap.to(diSliverStage, { opacity: idx === 0 ? 1 : 0.65, scale: idx === 0 ? 1.03 : 0.96, duration: 0.4 });
+      window.gsap.to(diSliver, { scaleX: idx === 0 ? 1.18 : 0.92, duration: 0.4 });
       window.gsap.to(diPill, {
         scale: idx === 1 ? 1.06 : 0.94,
-        opacity: idx >= 1 ? 1 : 0.25,
+        opacity: idx >= 1 ? 1 : 0.35,
         y: idx === 1 ? -6 : 0,
         duration: 0.45,
         ease: "power3.out",
       });
       window.gsap.to(diExpanded, {
         scale: idx === 2 ? 1.04 : 0.9,
-        opacity: idx === 2 ? 1 : 0.22,
+        opacity: idx === 2 ? 1 : 0.3,
         y: idx === 2 ? 0 : 18,
         duration: 0.5,
         ease: "power3.out",
@@ -200,37 +202,38 @@
       renderer.setSize(window.innerWidth, window.innerHeight, false);
 
       const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x040c16, 0.055);
       const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 120);
-      camera.position.set(0, 0.2, 9.6);
+      camera.position.set(0, 0.2, 12.6);
 
-      scene.add(new THREE.AmbientLight(0x8ed0ff, 0.72));
-      const keyLight = new THREE.DirectionalLight(0xf2f8ff, 2.8);
+      scene.add(new THREE.AmbientLight(0x8ed0ff, 0.65));
+      const keyLight = new THREE.DirectionalLight(0xf2f8ff, 2.2);
       keyLight.position.set(6, 8, 9);
       scene.add(keyLight);
 
-      const tealLight = new THREE.PointLight(0x28c4e0, 4.5, 36);
+      const tealLight = new THREE.PointLight(0x28c4e0, 3.4, 36);
       tealLight.position.set(-7, -3, 4);
       scene.add(tealLight);
 
-      const skyLight = new THREE.PointLight(0x8ed0ff, 3.8, 30);
+      const skyLight = new THREE.PointLight(0x8ed0ff, 2.8, 30);
       skyLight.position.set(4, 6, 3);
       scene.add(skyLight);
 
       const coreGroup = new THREE.Group();
       scene.add(coreGroup);
 
-      // Translucent Liquid-Glass Acoustic Core
+      // Refined Liquid-Glass Acoustic Core (deep atmospheric sculpture, never crowds copy)
       const knot = new THREE.Mesh(
-        new THREE.TorusKnotGeometry(1.75, 0.28, 180, 32, 2, 3),
+        new THREE.TorusKnotGeometry(1.45, 0.14, 180, 32, 2, 3),
         new THREE.MeshPhysicalMaterial({
           color: 0x3ba2de,
           emissive: 0x0a2e4f,
-          roughness: 0.1,
-          metalness: 0.3,
+          roughness: 0.14,
+          metalness: 0.45,
           clearcoat: 1.0,
-          clearcoatRoughness: 0.05,
+          clearcoatRoughness: 0.06,
           transparent: true,
-          opacity: 0.88,
+          opacity: 0.56,
         }),
       );
       coreGroup.add(knot);
@@ -327,7 +330,7 @@
             ? 0
             : Math.cos(scrollProgress * Math.PI * 2.5) * 3.4 * (1 - climaxPull);
         const targetY = Math.sin(scrollProgress * Math.PI * 2) * 1.2 + Math.sin(sec * 0.85) * 0.24;
-        const targetZ = -1.4 - explode * 1.8 + climaxPull * 2.4;
+        const targetZ = -3.8 - explode * 1.4 + climaxPull * 1.6;
 
         coreGroup.position.x += (targetX - coreGroup.position.x) * 0.07;
         coreGroup.position.y += (targetY - coreGroup.position.y) * 0.07;
@@ -362,7 +365,7 @@
         particles.rotation.x = pointerY * 0.07;
         particles.position.z = scrollProgress * 8.5;
 
-        const targetCamZ = 9.4 - Math.sin(scrollProgress * Math.PI) * 2.1 - climaxPull * 2.2;
+        const targetCamZ = 12.4 - Math.sin(scrollProgress * Math.PI) * 1.6 - climaxPull * 1.4;
         camera.position.x += (pointerX * 0.9 - camera.position.x) * 0.05;
         camera.position.y += (0.2 - pointerY * 0.55 - camera.position.y) * 0.05;
         camera.position.z += (targetCamZ - camera.position.z) * 0.05;
@@ -515,6 +518,7 @@
       trigger: sec,
       start: "top 45%",
       end: "bottom 45%",
+      refreshPriority: -1,
       onEnter: () => {
         if (islandChapterLabel && label) islandChapterLabel.textContent = label;
       },
@@ -589,16 +593,17 @@
     });
 
     islandTl
-      .fromTo("#di-sliver", { scaleX: 0.2, y: -36, opacity: 0 }, { scaleX: 1, y: 0, opacity: 1, duration: 0.26 }, 0)
+      .fromTo("#di-sliver-stage", { y: -12, opacity: 0.85 }, { y: 0, opacity: 1, duration: 0.26 }, 0)
+      .fromTo("#di-sliver", { scaleX: 0.6 }, { scaleX: 1, duration: 0.26 }, 0)
       .fromTo(
         "#di-pill",
-        { y: 80, scale: 0.72, rotateX: 32, opacity: 0 },
+        { y: 36, scale: 0.88, rotateX: 20, opacity: 0.28 },
         { y: 0, scale: 1, rotateX: 0, opacity: 1, duration: 0.36 },
         0.24,
       )
       .fromTo(
         "#di-expanded",
-        { y: 120, scale: 0.74, rotateX: -28, opacity: 0 },
+        { y: 52, scale: 0.86, rotateX: -18, opacity: 0.22 },
         { y: 0, scale: 1, rotateX: 0, opacity: 1, duration: 0.42 },
         0.54,
       );
