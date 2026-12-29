@@ -31,6 +31,8 @@ node_modules/
 spot/build/
 spot/.svelte-kit/
 spot/src-tauri/target/
+video/out/
+video/build/
 
 # Logs, backups, and temp scripts
 *.log

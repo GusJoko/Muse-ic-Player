@@ -637,6 +637,75 @@
     },
   });
 
+  // --- Product Film Controls & Viewport-Aware Playback ---
+  const filmVideo = document.getElementById("muse-film");
+  const filmPlayBtn = document.getElementById("film-play-btn");
+  const filmMuteBtn = document.getElementById("film-mute-btn");
+  const filmFsBtn = document.getElementById("film-fs-btn");
+  const filmProgressFill = document.getElementById("film-progress-fill");
+
+  if (filmVideo) {
+    const syncFilmButtons = () => {
+      if (filmPlayBtn) filmPlayBtn.textContent = filmVideo.paused ? "Play" : "Pause";
+      if (filmMuteBtn) {
+        filmMuteBtn.textContent = filmVideo.muted ? "Sound Off" : "Sound On";
+        filmMuteBtn.classList.toggle("is-accent", !filmVideo.muted);
+      }
+    };
+
+    const togglePlay = () => {
+      if (filmVideo.paused) {
+        filmVideo.play().catch(() => {});
+      } else {
+        filmVideo.pause();
+      }
+    };
+
+    filmVideo.addEventListener("click", togglePlay);
+    filmVideo.addEventListener("play", syncFilmButtons);
+    filmVideo.addEventListener("pause", syncFilmButtons);
+    filmVideo.addEventListener("volumechange", syncFilmButtons);
+    filmVideo.addEventListener("timeupdate", () => {
+      if (!filmProgressFill || !filmVideo.duration) return;
+      const pct = Math.min(100, Math.max(0, (filmVideo.currentTime / filmVideo.duration) * 100));
+      filmProgressFill.style.width = `${pct.toFixed(2)}%`;
+    });
+
+    if (filmPlayBtn) filmPlayBtn.addEventListener("click", togglePlay);
+    if (filmMuteBtn) {
+      filmMuteBtn.addEventListener("click", () => {
+        filmVideo.muted = !filmVideo.muted;
+        if (!filmVideo.muted && filmVideo.paused) {
+          filmVideo.play().catch(() => {});
+        }
+        syncFilmButtons();
+      });
+    }
+    if (filmFsBtn) {
+      filmFsBtn.addEventListener("click", () => {
+        if (filmVideo.requestFullscreen) filmVideo.requestFullscreen().catch(() => {});
+      });
+    }
+
+    if ("IntersectionObserver" in window && !reduced) {
+      const filmObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+              filmVideo.play().catch(() => {});
+            } else if (!entry.isIntersecting && !filmVideo.paused) {
+              filmVideo.pause();
+            }
+          });
+        },
+        { threshold: [0, 0.4] },
+      );
+      filmObserver.observe(filmVideo);
+    }
+
+    syncFilmButtons();
+  }
+
   // ACT 6: Show-Stopping Final GitHub Climax
   gsap.from("#github-climax", {
     y: 110,

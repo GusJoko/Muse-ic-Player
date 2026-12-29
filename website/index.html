@@ -53,9 +53,9 @@
         <div class="live-island-drawer" id="live-island-drawer">
           <p class="island-drawer-hint">Jump straight into any layer of Muse</p>
           <div class="island-jump-grid">
+            <button type="button" class="island-jump" data-jump="#film">Product Film</button>
             <button type="button" class="island-jump" data-jump="#teardown">Exploded 3D</button>
             <button type="button" class="island-jump" data-jump="#island-deep">Dynamic Island</button>
-            <button type="button" class="island-jump" data-jump="#gallery">Interface Deck</button>
             <button type="button" class="island-jump" data-jump="#architecture">Rust Engine</button>
           </div>
         </div>
@@ -132,14 +132,80 @@
         </div>
 
         <div class="hero-foot hero-reveal">
-          <button type="button" class="btn btn-primary magnetic" data-jump="#teardown">
-            Dissect in 3D
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 5v14" />
-              <path d="m19 12-7 7-7-7" />
-            </svg>
-          </button>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary magnetic" data-jump="#film">
+              Watch 18s Film
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.14v14l11-7-11-7Z" />
+              </svg>
+            </button>
+            <button type="button" class="btn btn-ghost magnetic" data-jump="#teardown">
+              Dissect in 3D
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14" />
+                <path d="m19 12-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
           <span class="scroll-hint">Scroll to explode every layer</span>
+        </div>
+      </section>
+
+      <!-- ACT 1.5: 1080p 60fps 3D Motion Graphics Product Film -->
+      <section id="film" class="section container film-section" data-chapter-name="Product Film">
+        <div class="film-head">
+          <h2 class="scramble-head" data-scramble="EIGHTEEN SECONDS OF MUSE.">
+            EIGHTEEN SECONDS OF MUSE.
+          </h2>
+          <p class="body-copy">
+            Every real screen, lossless audio spec, and the solid-black Win32 Dynamic Island in
+            60 fps 3D motion. Click sound on to hear the custom ambient score.
+          </p>
+        </div>
+
+        <div class="film-stage spotlight" id="film-stage">
+          <video
+            id="muse-film"
+            class="film-video"
+            src="./assets/muse-promo.mp4"
+            poster="./assets/muse-promo-poster.jpg"
+            playsinline
+            muted
+            loop
+            preload="metadata"
+            width="1920"
+            height="1080"
+          ></video>
+
+          <div class="film-controls" role="group" aria-label="Product film playback controls">
+            <button
+              type="button"
+              class="film-ctrl-btn"
+              id="film-play-btn"
+              aria-label="Play or pause product film"
+            >
+              Pause
+            </button>
+            <button
+              type="button"
+              class="film-ctrl-btn is-accent"
+              id="film-mute-btn"
+              aria-label="Toggle product film audio"
+            >
+              Sound Off
+            </button>
+            <div class="film-progress" aria-hidden="true">
+              <span class="film-progress-fill" id="film-progress-fill"></span>
+            </div>
+            <button
+              type="button"
+              class="film-ctrl-btn"
+              id="film-fs-btn"
+              aria-label="Open product film fullscreen"
+            >
+              Fullscreen
+            </button>
+          </div>
         </div>
       </section>
 
