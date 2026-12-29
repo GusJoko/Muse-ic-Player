@@ -30,3 +30,8 @@ Release installers (`Muse_*_x64-setup.exe`) and builds produced via `spot/downlo
 - **reqwest** (`https://github.com/seanmonstar/reqwest`) — MIT OR Apache-2.0
 - **keyring** (`https://github.com/hwchen/keyring-rs`) — MIT OR Apache-2.0
 - **libmpv-sys** (`https://crates.io/crates/libmpv-sys`) — LGPL-2.1-or-later
+
+## 4. Website Launch Film Audio (`website/assets/muse-promo.mp4`)
+
+- **Background Music:** "Inspired" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 ([https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)).
+- **UI & Transition Sound Effects:** Interface Sounds, UI Audio, and Impact Sounds by [Kenney](https://kenney.nl/) — CC0 1.0 Public Domain.

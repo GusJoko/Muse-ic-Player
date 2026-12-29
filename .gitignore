@@ -33,6 +33,8 @@ spot/.svelte-kit/
 spot/src-tauri/target/
 video/out/
 video/build/
+video/public/blender/
+video/blender/*.blend1
 
 # Logs, backups, and temp scripts
 *.log
