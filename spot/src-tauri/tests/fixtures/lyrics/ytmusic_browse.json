@@ -1,0 +1,26 @@
+{
+  "contents": {
+    "singleColumnBrowseResultsRenderer": {
+      "tabs": [
+        {
+          "tabRenderer": {
+            "content": {
+              "sectionListRenderer": {
+                "contents": [
+                  {
+                    "musicDescriptionShelfRenderer": {
+                      "description": {
+                        "runs": [{ "text": "First synthetic line\nSecond synthetic line\nThird synthetic line" }]
+                      },
+                      "footer": { "runs": [{ "text": "Source: Musixmatch" }] }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

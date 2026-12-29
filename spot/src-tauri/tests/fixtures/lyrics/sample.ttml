@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tt xmlns="http://www.w3.org/ns/ttml" itunes:timing="Word" xml:lang="en">
+  <head><metadata><ttm:agent type="person" xml:id="v1"/></metadata></head>
+  <body><div>
+    <p begin="00:00:12.500" end="00:00:15.000" ttm:agent="v1"><span begin="00:00:12.500">Syn</span><span begin="00:00:12.800">thetic </span><span begin="00:00:13.100">line</span></p>
+    <p begin="15.5" end="18.0">Second   spaced
+      line</p>
+    <p end="20.0">No begin, skipped</p>
+    <p begin="00:00:21.000" end="00:00:24.000">Third &amp; last line</p>
+  </div></body>
+</tt>

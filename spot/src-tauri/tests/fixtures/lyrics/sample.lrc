@@ -1,0 +1,11 @@
+[ti:Synthetic Test Song]
+[ar:Test Artist]
+[al:Test Album]
+[by:tester]
+[offset:-250]
+[00:01.00]First synthetic line
+[00:05.50][00:20.00]Repeated chorus line
+[00:10.123]Third line with millis
+[00:15.00]<00:15.00>Word <00:15.50>timed <00:16.00>line
+[00:18.00]
+[00:19.00]Line with (parentheses) kept

@@ -1,0 +1,44 @@
+{
+  "contents": {
+    "sectionListRenderer": {
+      "contents": [
+        {
+          "musicShelfRenderer": {
+            "contents": [
+              {
+                "musicResponsiveListItemRenderer": {
+                  "playlistItemData": { "videoId": "zzzzzzzzzzz" },
+                  "flexColumns": [
+                    { "musicResponsiveListItemFlexColumnRenderer": { "text": { "runs": [{ "text": "Hello" }] } } },
+                    {
+                      "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": { "runs": [{ "text": "Song • Martin Solveig & Dragonette" }, { "text": "284M plays" }] }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "musicResponsiveListItemRenderer": {
+                  "playlistItemData": { "videoId": "4NRXx6U8ABQ" },
+                  "flexColumns": [
+                    {
+                      "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": { "runs": [{ "text": "Blinding Lights" }] }
+                      }
+                    },
+                    {
+                      "musicResponsiveListItemFlexColumnRenderer": {
+                        "text": { "runs": [{ "text": "Song • The Weeknd" }, { "text": "3.7B plays" }] }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

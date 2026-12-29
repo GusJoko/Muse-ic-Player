@@ -1,0 +1,41 @@
+# Design binaries & archives (keep locally, do not commit)
+*.figcraft
+*.zip
+*.7z
+
+# Prebuilt native streaming binaries (fetched via spot/download-libmpv.ps1 & CI)
+spot/src-tauri/resources/libmpv-2.dll
+spot/src-tauri/resources/mpv.lib
+spot/src-tauri/resources/mpv.exp
+spot/src-tauri/resources/mpv.def
+
+# Secrets, local databases, and user session data (never commit)
+.env
+*.env
+.env.*
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*cookies*.txt
+*cookies*.json
+*token*.json
+
+# Unused mobile Tauri icons (desktop-only app)
+spot/src-tauri/icons/android/
+spot/src-tauri/icons/ios/
+
+# Build outputs & dependencies
+node_modules/
+spot/build/
+spot/.svelte-kit/
+spot/src-tauri/target/
+
+# Logs, backups, and temp scripts
+*.log
+*.bak*
+spot/src-tauri/run_error.txt
+spot/src-tauri/run_output.txt
+.DS_Store
+Thumbs.db

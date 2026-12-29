@@ -1,0 +1,14 @@
+{
+  "type": "Word",
+  "metadata": { "source": "Apple" },
+  "lyrics": [
+    {
+      "time": 27395,
+      "duration": 1565,
+      "text": "First synthetic line",
+      "syllabus": [{ "time": 27395, "duration": 154, "text": "First " }]
+    },
+    { "time": 29000, "duration": 900, "text": "Second line" },
+    { "time": null, "duration": 0, "text": "Untimed, dropped" }
+  ]
+}

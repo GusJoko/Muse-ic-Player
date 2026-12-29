@@ -1,0 +1,23 @@
+{
+  "contents": {
+    "singleColumnBrowseResultsRenderer": {
+      "tabs": [
+        {
+          "tabRenderer": {
+            "endpoint": {
+              "browseEndpoint": {
+                "browseId": "MPLYt_6AEOVn4k62q",
+                "browseEndpointContextSupportedConfigs": {
+                  "browseEndpointContextMusicConfig": {
+                    "pageType": "MUSIC_PAGE_TYPE_TRACK_LYRICS"
+                  }
+                }
+              }
+            },
+            "title": "Lyrics"
+          }
+        }
+      ]
+    }
+  }
+}
