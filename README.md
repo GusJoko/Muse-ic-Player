@@ -2,6 +2,8 @@
 
 A modern, lightweight Windows desktop music player built with **Tauri 2**, **Svelte 5**, and **Rust** — combining lossless local playback, synchronized lyrics with romanization/translation, a native Win32 Dynamic Island, and optional personal streaming integrations in a **Blue Liquid Glass** interface.
 
+**Website:** [https://gusjoko.github.io/Muse-ic-Player/](https://gusjoko.github.io/Muse-ic-Player/) · **Download:** [Latest Windows Installer (`v0.1.0`)](https://github.com/GusJoko/Muse-ic-Player/releases/latest)
+
 ---
 
 ## Highlights
