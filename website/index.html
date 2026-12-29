@@ -17,6 +17,7 @@
     />
     <meta property="og:image" content="./assets/app-live.png" />
     <link rel="stylesheet" href="./styles.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.min.js"></script>
@@ -25,7 +26,7 @@
   <body>
     <canvas id="scene-3d" class="scene-3d" aria-hidden="true"></canvas>
     <div class="ambient" aria-hidden="true"></div>
-    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <div class="scroll-spine" aria-hidden="true"><span class="scroll-spine-fill" id="scroll-spine-fill"></span></div>
 
     <header class="nav-wrap">
       <nav class="container nav" aria-label="Primary">
@@ -35,14 +36,15 @@
         </a>
         <div class="nav-links">
           <a href="#intro">Overview</a>
-          <a href="#views">Interface</a>
+          <a href="#walkthrough">Walkthrough</a>
           <a href="#island">Dynamic Island</a>
-          <a href="#details">Features</a>
+          <a href="#architecture">Architecture</a>
         </div>
       </nav>
     </header>
 
     <main id="top">
+      <!-- Act 1: Dramatic 3D Product Entrance (no download link yet) -->
       <section class="hero container">
         <div class="hero-copy">
           <h1 class="hero-title">
@@ -50,11 +52,11 @@
             <span class="reveal-mask"><span class="reveal-line accent-line">Music, without the weight.</span></span>
           </h1>
           <p class="lead hero-reveal">
-            A quiet Windows desktop player built with Rust and Svelte 5.
+            A spatial Windows desktop player forged in Rust and Svelte 5.
           </p>
           <div class="hero-actions hero-reveal">
             <a class="btn btn-primary magnetic" href="#intro">
-              Explore Muse
+              Begin the tour
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 5v14" />
                 <path d="m19 12-7 7-7-7" />
@@ -75,180 +77,273 @@
           </figure>
         </div>
 
-        <p class="scroll-cue hero-reveal" aria-hidden="true">Scroll to discover</p>
+        <p class="scroll-cue hero-reveal" aria-hidden="true">Scroll to launch the walkthrough</p>
       </section>
 
-      <section id="intro" class="section container intro-story">
-        <div class="intro-block scroll-reveal">
-          <h2>Built for people who still care how music feels on desktop.</h2>
-          <p class="intro-lead">
-            Most desktop players force a choice between bloated browser tabs and dated local
-            utilities. Muse brings lossless local playback, synchronized lyrics, and optional
-            personal streaming together inside one calm Blue Liquid Glass surface.
-          </p>
+      <!-- Kinetic Counter-Scrolling Giant Typography Band (Lusion / Awwwards SOTD energy) -->
+      <section class="kinetic-band" aria-hidden="true">
+        <div class="kinetic-row" id="kinetic-row-1">
+          <span>Lossless Audio</span>
+          <span class="kinetic-outline">Native Win32</span>
+          <span>Synced Lyrics</span>
+          <span class="kinetic-outline">Rust Engine</span>
+          <span>Lossless Audio</span>
+          <span class="kinetic-outline">Native Win32</span>
+        </div>
+        <div class="kinetic-row" id="kinetic-row-2">
+          <span class="kinetic-outline">Dynamic Island</span>
+          <span>Romaji Assist</span>
+          <span class="kinetic-outline">Zero Telemetry</span>
+          <span>Blue Liquid Glass</span>
+          <span class="kinetic-outline">Dynamic Island</span>
+          <span>Romaji Assist</span>
         </div>
       </section>
 
-      <section class="marquee-band" aria-label="Capabilities">
-        <div class="marquee-track">
-          <span>FLAC &amp; WAV lossless</span>
-          <span>Native Win32 Dynamic Island</span>
-          <span>Word-synced lyrics</span>
-          <span>Romaji &amp; translation</span>
-          <span>Windows SMTC</span>
-          <span>Global hotkeys</span>
-          <span>SQLite stats</span>
-          <span>GPL-3.0 open source</span>
-          <span aria-hidden="true">FLAC &amp; WAV lossless</span>
-          <span aria-hidden="true">Native Win32 Dynamic Island</span>
-          <span aria-hidden="true">Word-synced lyrics</span>
-          <span aria-hidden="true">Romaji &amp; translation</span>
-          <span aria-hidden="true">Windows SMTC</span>
-          <span aria-hidden="true">Global hotkeys</span>
-          <span aria-hidden="true">SQLite stats</span>
-          <span aria-hidden="true">GPL-3.0 open source</span>
-        </div>
+      <!-- Act 2: Statement with Scrubbed Clip-Wipe + Scale Punch -->
+      <section id="intro" class="section container statement">
+        <h2 class="statement-head" id="statement-head">
+          Lossless local files, synced lyrics, and personal streaming in one quiet desktop frame.
+        </h2>
+        <p class="statement-body" id="statement-body">
+          Desktop music players usually trade speed for looks, or trap your library inside a heavy
+          browser tab. Muse separates a dedicated Rust audio engine from a restrained Blue Liquid
+          Glass interface so playback never stutters when you switch windows, browse playlists, or
+          tuck the app into the tray.
+        </p>
       </section>
 
-      <section id="views" class="section container">
-        <div class="section-head scroll-reveal">
-          <h2>Every screen stays out of the way.</h2>
-          <div class="switcher" role="tablist" aria-label="Muse screens">
-            <button type="button" role="tab" class="tab active" aria-selected="true" data-view="live">
-              Live Stats
-            </button>
-            <button type="button" role="tab" class="tab" aria-selected="false" data-view="lyrics">
-              Now Playing
-            </button>
-            <button type="button" role="tab" class="tab" aria-selected="false" data-view="home">
-              Home
-            </button>
-            <button type="button" role="tab" class="tab" aria-selected="false" data-view="library">
-              Library
-            </button>
-            <button type="button" role="tab" class="tab" aria-selected="false" data-view="settings">
-              Settings
-            </button>
+      <!-- Act 3: Pinned 3D Scroll-Driven Product Walkthrough (Apple / Linear Style) -->
+      <section id="walkthrough" class="walkthrough-track">
+        <div class="walkthrough-pin container">
+          <div class="walkthrough-grid">
+            <div class="walkthrough-copy">
+              <div class="chapter-pills" role="tablist" aria-label="Product walkthrough chapters">
+                <button type="button" role="tab" class="chapter-pill active" aria-selected="true" data-chapter="0">
+                  Live Stats
+                </button>
+                <button type="button" role="tab" class="chapter-pill" aria-selected="false" data-chapter="1">
+                  Now Playing
+                </button>
+                <button type="button" role="tab" class="chapter-pill" aria-selected="false" data-chapter="2">
+                  Home
+                </button>
+                <button type="button" role="tab" class="chapter-pill" aria-selected="false" data-chapter="3">
+                  Library &amp; Settings
+                </button>
+              </div>
+
+              <div class="chapter-text-stack">
+                <article class="chapter-panel is-active" data-chapter-panel="0">
+                  <h2>Your listening history stays on your machine.</h2>
+                  <p>
+                    Real monthly Listening Stats, top tracks, top artists, and completion rates
+                    stored locally in SQLite with zero cloud tracking. Captured directly from Muse
+                    running on Windows 11.
+                  </p>
+                </article>
+                <article class="chapter-panel" data-chapter-panel="1">
+                  <h2>Lyrics that move word by word.</h2>
+                  <p>
+                    Line- and word-synced lyrics across selectable sources with per-track timing
+                    offset, inline Romaji or Hangul romanization, Indonesian or English translation,
+                    and real codec and bitrate readouts.
+                  </p>
+                </article>
+                <article class="chapter-panel" data-chapter-panel="2">
+                  <h2>One surface for discovery and local folders.</h2>
+                  <p>
+                    Continue listening cards, song mixes, mood filters, and relevance-ranked search
+                    that keeps studio originals ahead of unwanted covers or sped-up reuploads.
+                  </p>
+                </article>
+                <article class="chapter-panel" data-chapter-panel="3">
+                  <h2>Built for lossless collections and total control.</h2>
+                  <p>
+                    Play FLAC, WAV, MP3, M4A, and OGG offline with embedded artwork caching,
+                    opt-in streaming providers, and live performance controls in Settings.
+                  </p>
+                </article>
+              </div>
+
+              <div class="chapter-progress" aria-hidden="true">
+                <span class="chapter-progress-fill" id="chapter-progress-fill"></span>
+              </div>
+            </div>
+
+            <div class="walkthrough-stage">
+              <div class="screen-deck" id="screen-deck">
+                <figure class="deck-slide is-active" data-slide="0">
+                  <img
+                    src="./assets/app-live.png"
+                    alt="Live Muse desktop app on Windows 11 showing Listening Stats, Top Tracks, Top Artists, and playback capsule"
+                    width="1475"
+                    height="950"
+                  />
+                </figure>
+                <figure class="deck-slide" data-slide="1">
+                  <img
+                    src="./assets/now-playing-lyrics.png"
+                    alt="Muse Now Playing view with word-synced lyrics, timing offset, and OPUS 48 kHz 141 kbps readout"
+                    width="1920"
+                    height="1200"
+                    loading="lazy"
+                  />
+                </figure>
+                <figure class="deck-slide" data-slide="2">
+                  <img
+                    src="./assets/home.png"
+                    alt="Muse Home screen showing Continue Listening, song mixes, featured playlists, and floating playback capsule"
+                    width="1920"
+                    height="1200"
+                    loading="lazy"
+                  />
+                </figure>
+                <figure class="deck-slide" data-slide="3">
+                  <img
+                    src="./assets/library.png"
+                    alt="Muse Library screen showing lossless FLAC and WAV tracks alongside the side lyrics panel"
+                    width="1920"
+                    height="1200"
+                    loading="lazy"
+                  />
+                </figure>
+              </div>
+            </div>
           </div>
         </div>
-
-        <div class="viewer scroll-reveal">
-          <figure class="viewer-frame" id="viewer-frame">
-            <img
-              id="view-img"
-              src="./assets/app-live.png"
-              alt="Real Muse desktop app running on Windows 11 showing Listening Stats, playlists, Top Tracks, Top Artists, and the floating playback capsule"
-              width="1475"
-              height="950"
-              loading="lazy"
-            />
-          </figure>
-          <p id="view-caption" class="viewer-caption">
-            Real capture from Muse running on Windows 11: monthly Listening Stats, top tracks and
-            artists stored strictly in local SQLite, and the floating Liquid Glass playback capsule.
-          </p>
-        </div>
       </section>
 
-      <section id="island" class="section container split">
-        <div class="split-copy scroll-reveal">
-          <h2>A Dynamic Island built in native Win32.</h2>
-          <p class="body-copy">
-            Instead of spawning a second browser window, Muse draws its solid-black floating notch
-            directly with Win32 and GDI+. It uses around 1 to 2 MB of memory, keeps focus untouched,
-            and hides automatically during fullscreen games or videos.
-          </p>
-          <ul class="clean-list">
-            <li>Live waveform pill with instant hover expansion</li>
-            <li>Interactive seekbar, transport controls, hover volume, and Like toggle</li>
-            <li>Quick tuck into a tiny top sliver with a 3-second hover unhide</li>
-          </ul>
-        </div>
+      <!-- Act 4: Pinned Dynamic Island 3D Exploded Morph (Raycast / Apple Style) -->
+      <section id="island" class="island-track">
+        <div class="island-pin container">
+          <div class="island-split">
+            <div class="island-copy">
+              <h2>A Dynamic Island drawn directly in Win32.</h2>
+              <p class="body-copy">
+                Rather than spawning a second 100 MB browser process, Muse renders a solid-black
+                top-edge notch natively with Win32 and GDI+. It takes around 1 to 2 MB of memory,
+                never steals keyboard focus, and disappears automatically during fullscreen games
+                and videos.
+              </p>
+              <ol class="island-steps">
+                <li class="island-step is-active" data-island-step="0">
+                  <strong>Hidden sliver</strong>
+                  <span>Tucks into a tiny top bar and wakes after a 3-second hover or click.</span>
+                </li>
+                <li class="island-step" data-island-step="1">
+                  <strong>Compact pill</strong>
+                  <span>Shows artwork, active track title, and a live 5-bar waveform.</span>
+                </li>
+                <li class="island-step" data-island-step="2">
+                  <strong>Expanded notch</strong>
+                  <span>Reveals seekbar, shuffle, repeat, hover volume, and instant Like.</span>
+                </li>
+              </ol>
+            </div>
 
-        <div class="island-showcase" aria-label="Native Dynamic Island states">
-          <div class="island-item" id="island-pill-card">
-            <span class="caption">Compact pill</span>
-            <img
-              class="island-img"
-              src="./assets/island-pill.png"
-              alt="Muse solid-black Dynamic Island compact pill with album art, track title, waveform, and pause control"
-              width="672"
-              height="120"
-              loading="lazy"
-            />
-          </div>
-          <div class="island-item" id="island-expanded-card">
-            <span class="caption">Expanded notch</span>
-            <img
-              class="island-img"
-              src="./assets/island-expanded.png"
-              alt="Muse solid-black Dynamic Island expanded notch with seekbar, playback controls, next track, and queue preview"
-              width="672"
-              height="488"
-              loading="lazy"
-            />
+            <div class="island-stage" id="island-stage" aria-label="Dynamic Island scroll morph preview">
+              <div class="island-sliver-preview" id="island-sliver-el" aria-hidden="true"></div>
+              <figure class="island-layer" id="island-pill-el">
+                <img
+                  src="./assets/island-pill.png"
+                  alt="Muse solid-black Dynamic Island compact pill with album art, title, waveform, and pause control"
+                  width="672"
+                  height="120"
+                  loading="lazy"
+                />
+              </figure>
+              <figure class="island-layer" id="island-expanded-el">
+                <img
+                  src="./assets/island-expanded.png"
+                  alt="Muse solid-black Dynamic Island expanded notch with seekbar, transport controls, and next track"
+                  width="672"
+                  height="488"
+                  loading="lazy"
+                />
+              </figure>
+            </div>
           </div>
         </div>
       </section>
 
-      <section id="details" class="section container">
-        <div class="section-head scroll-reveal">
-          <h2>Engineered in Rust from audio thread to tray.</h2>
+      <!-- Act 5: 3D Tilt SaaS Architecture Grid -->
+      <section id="architecture" class="section container">
+        <div class="section-head" id="arch-head">
+          <h2>Engineered for low memory and daily Windows use.</h2>
+          <p class="section-sub">
+            Audio decoding, library scans, SQLite stats, and OS hooks run natively in Rust so
+            playback stays uninterrupted no matter what you are doing.
+          </p>
         </div>
 
-        <div class="bento-grid">
-          <article class="bento-card spotlight">
-            <h3>Lossless local audio</h3>
-            <p>
-              Offline playback for FLAC, WAV, MP3, M4A, and OGG through a dedicated Rust audio
-              thread, with embedded artwork caching and SQLite library scans.
-            </p>
+        <div class="feature-rows">
+          <article class="feature-card spotlight tilt-3d">
+            <div class="feature-card-inner">
+              <h3>Dedicated Rust audio engine</h3>
+              <p>
+                Offline lossless playback through rodio and optional streaming through libmpv with
+                capped demuxer buffers so RAM stays lean.
+              </p>
+            </div>
           </article>
-          <article class="bento-card spotlight">
-            <h3>Optional streaming</h3>
-            <p>
-              Connect your own Navidrome or Jellyfin server, import public Spotify playlist
-              metadata, or opt into unofficial YouTube Music streaming (off by default).
-            </p>
+          <article class="feature-card spotlight tilt-3d">
+            <div class="feature-card-inner">
+              <h3>Windows 11 SMTC &amp; hotkeys</h3>
+              <p>
+                Works with Bluetooth headset buttons, keyboard media keys, Windows 11 lock-screen
+                controls, and global shortcuts even while minimized.
+              </p>
+            </div>
           </article>
-          <article class="bento-card spotlight">
-            <h3>Smart search and shuffle</h3>
-            <p>
-              Relevance re-ranking keeps studio originals above unwanted covers or nightcore
-              versions, while Like and early-skip affinity guides recommendations.
-            </p>
+          <article class="feature-card spotlight tilt-3d">
+            <div class="feature-card-inner">
+              <h3>Tray memory suspension</h3>
+              <p>
+                Hiding Muse to the system tray suspends the WebView2 renderer automatically while
+                native playback and the Dynamic Island keep running.
+              </p>
+            </div>
           </article>
-          <article class="bento-card spotlight">
-            <h3>Windows 11 integration</h3>
-            <p>
-              Hardware media keys and lock-screen controls via SMTC, global hotkeys, optional
-              Discord Rich Presence, and WebView2 suspension when tucked in the tray.
-            </p>
+          <article class="feature-card spotlight tilt-3d">
+            <div class="feature-card-inner">
+              <h3>Optional personal providers</h3>
+              <p>
+                Connect self-hosted Navidrome or Jellyfin servers, import public Spotify playlist
+                metadata, or opt into YouTube Music streaming (off by default).
+              </p>
+            </div>
           </article>
-          <article class="bento-card spotlight">
-            <h3>Private by design</h3>
-            <p>
-              Zero telemetry and zero bundled secrets. Provider credentials live in Windows
-              Credential Manager, and listening stats stay strictly on your machine.
-            </p>
+          <article class="feature-card spotlight tilt-3d">
+            <div class="feature-card-inner">
+              <h3>Relevance &amp; affinity ranking</h3>
+              <p>
+                Search keeps original studio tracks ahead of covers and nightcore, while likes and
+                early skips refine shuffle recommendations locally.
+              </p>
+            </div>
           </article>
-          <article class="bento-card spotlight">
-            <h3>Simple installer</h3>
-            <p>
-              Download the single NSIS setup file from GitHub Releases with libmpv already
-              included. No terminal setup or 7-Zip required.
-            </p>
+          <article class="feature-card spotlight tilt-3d">
+            <div class="feature-card-inner">
+              <h3>Discord RPC &amp; OS credentials</h3>
+              <p>
+                Optional Discord Rich Presence over local named pipes, zero telemetry, and provider
+                secrets kept strictly inside Windows Credential Manager.
+              </p>
+            </div>
           </article>
         </div>
       </section>
 
+      <!-- Act 6: Show-Stopping Final Download Climax -->
       <section id="download" class="section container closing">
         <div class="closing-panel spotlight" id="download-climax">
-          <h2>Ready to listen on Windows?</h2>
+          <h2>Ready to listen?</h2>
           <p class="body-copy">
-            Muse v0.1.0 ships as a 37.6 MB x64 installer with libmpv included. On first launch, if
-            Windows SmartScreen warns about an unsigned community build, click More info and Run
-            anyway.
+            Muse v0.1.0 ships as a single 37.6 MB Windows x64 installer with libmpv already
+            bundled. Download, follow the setup prompts, and start listening. If Windows
+            SmartScreen flags an unsigned open-source build on first launch, choose More info and
+            Run anyway.
           </p>
           <div class="hero-actions">
             <a
