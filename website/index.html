@@ -33,6 +33,9 @@
   </head>
   <body>
     <header class="site-header">
+      <div class="scroll-progress-bar" aria-hidden="true">
+        <span class="scroll-progress-fill" id="page-scroll-progress"></span>
+      </div>
       <div class="container header-inner">
         <a class="brand" href="#top">
           <img src="./assets/muse-icon.png" alt="" width="28" height="28" />
@@ -252,6 +255,9 @@
                 </button>
               </li>
             </ol>
+            <div class="chapter-progress" aria-hidden="true">
+              <span class="chapter-progress-fill" id="teardown-progress-fill"></span>
+            </div>
           </div>
 
           <div class="exploded-stage" aria-label="Layered architecture preview">
@@ -321,6 +327,9 @@
               Hidden sliver: 112x10 px anchored at the top center of your monitor. Stays out of
               fullscreen apps and wakes after a 3-second hover or click.
             </p>
+            <div class="chapter-progress" aria-hidden="true">
+              <span class="chapter-progress-fill" id="island-progress-fill"></span>
+            </div>
           </div>
 
           <div class="island-showcase" id="island-showcase">

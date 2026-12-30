@@ -10,6 +10,33 @@
     document.documentElement.classList.add("has-gsap");
   }
 
+  // --- Utility: Screen-Reader-Safe Split-Word Kinetic Masking ---
+  const splitHeadingWords = (el) => {
+    if (!el || el.dataset.splitDone === "true") {
+      return el ? Array.from(el.querySelectorAll(".word-inner")) : [];
+    }
+    const raw = (el.textContent || "").trim();
+    if (!raw) return [];
+    el.setAttribute("aria-label", raw);
+    el.dataset.splitDone = "true";
+    const words = raw.split(/\s+/);
+    el.textContent = "";
+    const inners = [];
+    words.forEach((word, i) => {
+      const mask = document.createElement("span");
+      mask.className = "word-mask";
+      mask.setAttribute("aria-hidden", "true");
+      const inner = document.createElement("span");
+      inner.className = "word-inner";
+      inner.textContent = word;
+      mask.appendChild(inner);
+      el.appendChild(mask);
+      if (i < words.length - 1) el.appendChild(document.createTextNode(" "));
+      inners.push(inner);
+    });
+    return inners;
+  };
+
   // --- Floating Solid-Black Dynamic Island Nav Pill ---
   const liveIsland = document.getElementById("live-island");
   const islandToggle = document.getElementById("live-island-toggle");
@@ -39,13 +66,13 @@
       } else {
         gsap.fromTo(
           islandDrawer,
-          { opacity: 0, y: -8, scale: 0.94 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "expo.out" },
+          { opacity: 0, y: -10, scale: 0.92 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "expo.out" },
         );
         gsap.fromTo(
           jumps,
-          { opacity: 0, y: 6 },
-          { opacity: 1, y: 0, duration: 0.28, stagger: 0.035, ease: "power3.out", overwrite: "auto" },
+          { opacity: 0, y: 8 },
+          { opacity: 1, y: 0, duration: 0.3, stagger: 0.04, ease: "power3.out", overwrite: "auto" },
         );
       }
     } else if (prefersReduced()) {
@@ -61,8 +88,8 @@
     } else {
       gsap.to(islandDrawer, {
         opacity: 0,
-        y: -6,
-        scale: 0.96,
+        y: -8,
+        scale: 0.94,
         duration: 0.18,
         ease: "power2.in",
         onComplete: () => {
@@ -88,15 +115,15 @@
     }
     gsap.to(islandChapterLabel, {
       opacity: 0,
-      y: -5,
+      y: -6,
       duration: 0.14,
       ease: "power2.in",
       onComplete: () => {
         islandChapterLabel.textContent = nextLabel;
         gsap.fromTo(
           islandChapterLabel,
-          { opacity: 0, y: 6 },
-          { opacity: 1, y: 0, duration: 0.28, ease: "expo.out" },
+          { opacity: 0, y: 7 },
+          { opacity: 1, y: 0, duration: 0.32, ease: "expo.out" },
         );
       },
     });
@@ -118,11 +145,11 @@
     if (e.key === "Escape") setIslandOpen(false);
   });
 
-  // --- Smooth Scroll Navigation (Lenis synced cleanly to GSAP ticker) ---
+  // --- Smooth Scroll Navigation (Lenis synced directly to GSAP ticker) ---
   let lenis = null;
   if (!prefersReduced() && window.Lenis) {
     lenis = new window.Lenis({
-      duration: 1.08,
+      duration: 1.12,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -141,12 +168,28 @@
     }
   }
 
+  const scrollToY = (y) => {
+    if (lenis) {
+      lenis.scrollTo(y, { duration: 1.0 });
+    } else {
+      window.scrollTo({ top: y, behavior: prefersReduced() ? "auto" : "smooth" });
+    }
+  };
+
   const jumpTo = (selector) => {
     const target = document.querySelector(selector);
     if (!target) return;
     setIslandOpen(false);
+    if (selector === "#teardown" && teardownPinTrigger) {
+      scrollToY(teardownPinTrigger.start + 12);
+      return;
+    }
+    if (selector === "#island-deep" && islandPinTrigger) {
+      scrollToY(islandPinTrigger.start + 12);
+      return;
+    }
     if (lenis) {
-      lenis.scrollTo(target, { offset: -72, duration: 1.1 });
+      lenis.scrollTo(target, { offset: -72, duration: 1.15 });
     } else {
       target.scrollIntoView({ behavior: prefersReduced() ? "auto" : "smooth" });
     }
@@ -159,7 +202,7 @@
     });
   });
 
-  // --- Hero Dual Stage Tabs (Launch Film vs Live Capture + GSAP hotspot reveal) ---
+  // --- Hero Dual Stage Tabs (Launch Film vs Live Capture + Bold Hotspot Pop-In) ---
   const tabFilm = document.getElementById("tab-film");
   const tabLive = document.getElementById("tab-live");
   const panelFilm = document.getElementById("panel-film");
@@ -189,21 +232,21 @@
       } else {
         gsap.fromTo(
           activePanel,
-          { opacity: 0, y: 12, scale: 0.99 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "expo.out", clearProps: "transform" },
+          { opacity: 0, y: 20, scale: 0.97 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "expo.out", clearProps: "transform" },
         );
         if (!isFilm && liveHotspots.length) {
           gsap.fromTo(
             liveHotspots,
-            { opacity: 0, scale: 0.86, y: 8 },
+            { opacity: 0, scale: 0.72, y: 14 },
             {
               opacity: 1,
               scale: 1,
               y: 0,
-              duration: 0.42,
-              stagger: 0.06,
-              delay: 0.08,
-              ease: "expo.out",
+              duration: 0.52,
+              stagger: 0.075,
+              delay: 0.1,
+              ease: "back.out(1.6)",
               clearProps: "transform",
             },
           );
@@ -288,36 +331,37 @@
     syncFilmUI();
   }
 
-  // --- Section 2: 3-Layer Exploded Architecture Stack (Scroll-Scrubbed + Interactive Click Focus) ---
+  // --- Section 2: 3-Layer Exploded Architecture Stack ---
   const layerRows = Array.from(document.querySelectorAll(".layer-row"));
   const stack = document.getElementById("exploded-stack");
   const expIsland = document.getElementById("exp-island");
   const expUi = document.getElementById("exp-ui");
   const expCore = document.getElementById("exp-core");
+  const teardownProgressFill = document.getElementById("teardown-progress-fill");
 
   const layerPoses = [
     {
-      stack: { rotationX: 16, rotationY: -14, scale: 0.96 },
-      island: { xPercent: -50, z: 96, y: -20, opacity: 1 },
-      ui: { z: 18, y: 0, opacity: 0.78 },
-      core: { z: -64, y: 28, opacity: 0.52 },
+      stack: { rotationX: 20, rotationY: -18, scale: 0.96 },
+      island: { xPercent: -50, z: 126, y: -38, scale: 1.07, opacity: 1 },
+      ui: { z: 10, y: 8, scale: 0.97, opacity: 0.64 },
+      core: { z: -88, y: 42, scale: 0.94, opacity: 0.42 },
     },
     {
-      stack: { rotationX: 10, rotationY: -6, scale: 0.99 },
-      island: { xPercent: -50, z: 68, y: -24, opacity: 0.56 },
-      ui: { z: 54, y: 0, opacity: 1 },
-      core: { z: -56, y: 24, opacity: 0.54 },
+      stack: { rotationX: 8, rotationY: -6, scale: 1.02 },
+      island: { xPercent: -50, z: 76, y: -64, scale: 0.96, opacity: 0.44 },
+      ui: { z: 74, y: 0, scale: 1.02, opacity: 1 },
+      core: { z: -72, y: 34, scale: 0.95, opacity: 0.45 },
     },
     {
-      stack: { rotationX: 22, rotationY: 13, scale: 0.95 },
-      island: { xPercent: -50, z: 112, y: -52, opacity: 0.34 },
-      ui: { z: 40, y: -28, opacity: 0.34 },
-      core: { z: 14, y: 20, opacity: 1 },
+      stack: { rotationX: 24, rotationY: 16, scale: 0.96 },
+      island: { xPercent: -50, z: 130, y: -88, scale: 0.92, opacity: 0.22 },
+      ui: { z: 54, y: -56, scale: 0.94, opacity: 0.24 },
+      core: { z: 34, y: 18, scale: 1.04, opacity: 1 },
     },
   ];
 
   let activeLayerIdx = 0;
-  let userLockedLayer = false;
+  let teardownPinTrigger = null;
 
   const setLayerTabUI = (idx) => {
     activeLayerIdx = idx;
@@ -341,7 +385,7 @@
     }
 
     if (hasGsap) {
-      const dur = animate ? 0.68 : 0;
+      const dur = animate ? 0.72 : 0;
       const ease = "expo.out";
       gsap.to(stack, { ...pose.stack, duration: dur, ease, overwrite: "auto" });
       gsap.to(expIsland, { ...pose.island, duration: dur, ease, overwrite: "auto" });
@@ -360,14 +404,19 @@
 
   layerRows.forEach((btn, idx) => {
     btn.addEventListener("click", () => {
-      userLockedLayer = true;
-      applyLayerPose(idx, true);
+      if (teardownPinTrigger) {
+        const targets = [0.16, 0.52, 0.88];
+        const y = teardownPinTrigger.start + (teardownPinTrigger.end - teardownPinTrigger.start) * targets[idx];
+        scrollToY(y);
+      } else {
+        applyLayerPose(idx, true);
+      }
     });
   });
 
   applyLayerPose(0, false);
 
-  // --- Section 3: Pure Win32 Dynamic Island State Switcher (GSAP Morph Transition) ---
+  // --- Section 3: Pure Win32 Dynamic Island State Morph ---
   const islandNotes = [
     "Hidden sliver: 112x10 px anchored at the top center of your monitor. Stays out of fullscreen apps and wakes after a 3-second hover or click.",
     "Compact pill: solid-black Win32 overlay showing album cover, active title, and a live 5-bar waveform.",
@@ -381,9 +430,10 @@
     document.getElementById("di-view-2"),
   ];
   const diSliver = document.getElementById("di-sliver");
+  const islandProgressFill = document.getElementById("island-progress-fill");
 
   let activeIslandMode = 0;
-  let userLockedIsland = false;
+  let islandPinTrigger = null;
 
   const setIslandDemoState = (idx, animate = true) => {
     const prevIdx = activeIslandMode;
@@ -417,14 +467,22 @@
       } else {
         gsap.fromTo(
           nextView,
-          { opacity: 0, y: 14, scale: 0.96 },
-          { opacity: 1, y: 0, scale: 1, duration: 0.48, ease: "expo.out", clearProps: "transform" },
+          { opacity: 0, y: 26, scale: 0.9, clipPath: "inset(10% 4% 10% 4% round 22px)" },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            clipPath: "inset(0% 0% 0% 0% round 22px)",
+            duration: 0.56,
+            ease: "expo.out",
+            clearProps: "transform,clipPath",
+          },
         );
         if (idx === 0 && diSliver) {
           gsap.fromTo(
             diSliver,
-            { scaleX: 0.55, opacity: 0.6 },
-            { scaleX: 1, opacity: 1, duration: 0.46, ease: "expo.out", clearProps: "transform" },
+            { scaleX: 0.35, opacity: 0.5 },
+            { scaleX: 1, opacity: 1, duration: 0.52, ease: "expo.out", clearProps: "transform" },
           );
         }
       }
@@ -434,15 +492,15 @@
       gsap.killTweensOf(islandNoteEl);
       gsap.to(islandNoteEl, {
         opacity: 0,
-        y: prefersReduced() ? 0 : -4,
-        duration: 0.14,
+        y: prefersReduced() ? 0 : -6,
+        duration: 0.15,
         ease: "power2.in",
         onComplete: () => {
           islandNoteEl.textContent = nextNote;
           gsap.fromTo(
             islandNoteEl,
-            { opacity: 0, y: prefersReduced() ? 0 : 6 },
-            { opacity: 1, y: 0, duration: 0.3, ease: "expo.out", clearProps: "transform" },
+            { opacity: 0, y: prefersReduced() ? 0 : 10 },
+            { opacity: 1, y: 0, duration: 0.36, ease: "expo.out", clearProps: "transform" },
           );
         },
       });
@@ -452,8 +510,8 @@
     if (prevView && !prevView.hidden) {
       gsap.to(prevView, {
         opacity: 0,
-        y: prefersReduced() ? 0 : -10,
-        scale: prefersReduced() ? 1 : 0.97,
+        y: prefersReduced() ? 0 : -18,
+        scale: prefersReduced() ? 1 : 0.93,
         duration: 0.18,
         ease: "power2.in",
         onComplete: () => {
@@ -468,18 +526,355 @@
 
   stateBtns.forEach((btn, idx) => {
     btn.addEventListener("click", () => {
-      userLockedIsland = true;
-      setIslandDemoState(idx, true);
+      if (islandPinTrigger) {
+        const targets = [0.14, 0.5, 0.86];
+        const y = islandPinTrigger.start + (islandPinTrigger.end - islandPinTrigger.start) * targets[idx];
+        scrollToY(y);
+      } else {
+        setIslandDemoState(idx, true);
+      }
     });
   });
 
   setIslandDemoState(0, false);
 
-  // --- GSAP + ScrollTrigger Choreography ---
+  // --- GSAP 3.12 + ScrollTrigger Full Reveal & Scroll Choreography ---
   if (hasGsap) {
     const mm = gsap.matchMedia();
 
-    // 1. Always-on Chapter HUD Tracker (runs in both full & reduced motion)
+    // 1. Full-Motion Choreography (Desktop + Mobile, gated away from prefers-reduced-motion)
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // Top global scroll progress hairline
+      const pageProgress = document.getElementById("page-scroll-progress");
+      if (pageProgress) {
+        gsap.to(pageProgress, {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: document.documentElement,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.25,
+          },
+        });
+      }
+
+      // A. Bold Hero Masked-Word Kinetic Entrance + Cinema Stage Unfold
+      const heroH1 = document.querySelector(".hero-copy h1");
+      const heroWords = splitHeadingWords(heroH1);
+      const heroTl = gsap.timeline({ defaults: { ease: "expo.out" } });
+
+      if (heroWords.length) {
+        heroTl.from(heroWords, {
+          yPercent: 120,
+          rotate: 3,
+          opacity: 0,
+          duration: 0.95,
+          stagger: 0.055,
+          clearProps: "transform,opacity",
+        });
+      }
+
+      heroTl
+        .from(
+          ".hero-copy .lead, .hero-actions .btn, .hero-meta",
+          {
+            y: 28,
+            opacity: 0,
+            duration: 0.72,
+            stagger: 0.075,
+            clearProps: "transform,opacity",
+          },
+          "-=0.55",
+        )
+        .from(
+          ".stage-switcher-wrap",
+          {
+            y: 20,
+            scale: 0.94,
+            opacity: 0,
+            duration: 0.6,
+            clearProps: "transform,opacity",
+          },
+          "-=0.45",
+        )
+        .from(
+          ".hero-stage-shell",
+          {
+            y: 54,
+            scale: 0.91,
+            opacity: 0,
+            clipPath: "inset(8% 3% 0% 3% round 22px)",
+            duration: 1.05,
+            clearProps: "transform,opacity,clipPath",
+          },
+          "-=0.5",
+        );
+
+      // Scrubbed Hero Departure (copy lifts softly, stage settles in 3D perspective)
+      gsap.to(".hero-copy", {
+        y: -52,
+        opacity: 0.2,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom 25%",
+          scrub: 0.6,
+        },
+      });
+
+      gsap.to(".hero-stage-shell > .stage-panel", {
+        rotationX: 6,
+        scale: 0.94,
+        y: -24,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.7,
+        },
+      });
+
+      // B. Masked Kinetic Word Reveals on Every Section Heading (h2)
+      document.querySelectorAll("section h2").forEach((heading) => {
+        const words = splitHeadingWords(heading);
+        if (!words.length) return;
+        gsap.from(words, {
+          yPercent: 118,
+          rotate: 2.5,
+          opacity: 0,
+          duration: 0.88,
+          stagger: 0.05,
+          ease: "expo.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: heading,
+            start: "top 88%",
+            once: true,
+          },
+        });
+      });
+
+      // Reveal body paragraphs & control bars cleanly right behind their heading
+      document.querySelectorAll(".section .body-copy, .section .layer-list, .section .island-controls").forEach((el) => {
+        gsap.from(el, {
+          y: 28,
+          opacity: 0,
+          duration: 0.75,
+          ease: "expo.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 88%",
+            once: true,
+          },
+        });
+      });
+
+      // C. Interface Gallery — Scrubbed 3D Perspective Unfold + Curtain Clip Reveal
+      document.querySelectorAll("#gallery .plate").forEach((plate, i) => {
+        const img = plate.querySelector("img");
+        const caption = plate.querySelector("figcaption");
+
+        // Unmistakable scrubbed 3D lift as each plate rolls into viewport
+        gsap.fromTo(
+          plate,
+          { y: 84, rotationX: 11, scale: 0.92, opacity: 0.2 },
+          {
+            y: 0,
+            rotationX: 0,
+            scale: 1,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: plate,
+              start: "top 98%",
+              end: "top 52%",
+              scrub: 0.65,
+            },
+          },
+        );
+
+        if (img) {
+          gsap.fromTo(
+            img,
+            { clipPath: "inset(14% 0% 0% 0% round 16px)" },
+            {
+              clipPath: "inset(0% 0% 0% 0% round 16px)",
+              duration: 0.9,
+              delay: (i % 2) * 0.09,
+              ease: "expo.out",
+              clearProps: "clipPath",
+              scrollTrigger: {
+                trigger: plate,
+                start: "top 86%",
+                once: true,
+              },
+            },
+          );
+        }
+
+        if (caption) {
+          gsap.from(caption, {
+            y: 22,
+            opacity: 0,
+            duration: 0.68,
+            delay: 0.08 + (i % 2) * 0.08,
+            ease: "expo.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: plate,
+              start: "top 85%",
+              once: true,
+            },
+          });
+        }
+      });
+
+      // D. Engineering Spec Ledger — Distinct Staggered Sweep
+      const specRows = document.querySelectorAll("#architecture .spec-row");
+      if (specRows.length) {
+        gsap.from(specRows, {
+          y: 38,
+          opacity: 0,
+          duration: 0.72,
+          stagger: 0.08,
+          ease: "expo.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: "#architecture .spec-ledger",
+            start: "top 84%",
+            once: true,
+          },
+        });
+      }
+
+      // E. Closing Download Band — Scrubbed Rise + CTA Stagger
+      const closingEl = document.getElementById("download");
+      if (closingEl) {
+        gsap.fromTo(
+          "#download .closing-inner",
+          { y: 56, scale: 0.96, opacity: 0.3 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: closingEl,
+              start: "top 96%",
+              end: "top 58%",
+              scrub: 0.6,
+            },
+          },
+        );
+
+        gsap.from("#download .closing-actions .btn", {
+          y: 24,
+          scale: 0.94,
+          opacity: 0,
+          duration: 0.68,
+          stagger: 0.1,
+          ease: "expo.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: closingEl,
+            start: "top 80%",
+            once: true,
+          },
+        });
+      }
+    });
+
+    // 2. Desktop-Only PINNED Scroll-Choreographed Showpieces (>= 901px)
+    mm.add("(min-width: 901px) and (prefers-reduced-motion: no-preference)", () => {
+      // Pin 1: 3-Layer Architectural Dissection (#teardown)
+      const teardownEl = document.getElementById("teardown");
+      if (teardownEl && stack && expIsland && expUi && expCore) {
+        const teardownTl = gsap.timeline({
+          defaults: { ease: "power1.inOut", duration: 1 },
+          scrollTrigger: {
+            trigger: teardownEl,
+            start: "top 68px",
+            end: "+=1350",
+            pin: true,
+            scrub: 0.75,
+            anticipatePin: 1,
+            onUpdate: (self) => {
+              const p = self.progress;
+              if (teardownProgressFill) {
+                gsap.set(teardownProgressFill, { scaleX: p });
+              }
+              const idx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+              if (idx !== activeLayerIdx) setLayerTabUI(idx);
+            },
+          },
+        });
+
+        teardownPinTrigger = teardownTl.scrollTrigger;
+
+        // Beat 0 -> 1: Flat start -> Dramatic Win32 Notch separation
+        teardownTl
+          .fromTo(
+            stack,
+            { rotationX: 4, rotationY: -4, scale: 0.92 },
+            { ...layerPoses[0].stack, duration: 0.35 },
+            0,
+          )
+          .fromTo(
+            expIsland,
+            { xPercent: -50, z: 20, y: 0, scale: 0.95, opacity: 0.9 },
+            { ...layerPoses[0].island, duration: 0.35 },
+            0,
+          )
+          .fromTo(expUi, { z: 0, y: 0, scale: 1, opacity: 1 }, { ...layerPoses[0].ui, duration: 0.35 }, 0)
+          .fromTo(expCore, { z: -20, y: 0, scale: 0.96, opacity: 0.35 }, { ...layerPoses[0].core, duration: 0.35 }, 0)
+
+          // Beat 1 -> 2: Svelte 5 UI surges into foreground
+          .to(stack, { ...layerPoses[1].stack, duration: 0.9 }, 0.4)
+          .to(expIsland, { ...layerPoses[1].island, duration: 0.9 }, 0.4)
+          .to(expUi, { ...layerPoses[1].ui, duration: 0.9 }, 0.4)
+          .to(expCore, { ...layerPoses[1].core, duration: 0.9 }, 0.4)
+
+          // Beat 2 -> 3: UI & Notch peel away to reveal Rust Audio & SQLite Core
+          .to(stack, { ...layerPoses[2].stack, duration: 0.9 }, 1.4)
+          .to(expIsland, { ...layerPoses[2].island, duration: 0.9 }, 1.4)
+          .to(expUi, { ...layerPoses[2].ui, duration: 0.9 }, 1.4)
+          .to(expCore, { ...layerPoses[2].core, duration: 0.9 }, 1.4);
+      }
+
+      // Pin 2: Pure Win32 Dynamic Island 3-State Scroll Evolution (#island-deep)
+      const islandDeepEl = document.getElementById("island-deep");
+      if (islandDeepEl) {
+        islandPinTrigger = ScrollTrigger.create({
+          trigger: islandDeepEl,
+          start: "top 68px",
+          end: "+=1050",
+          pin: true,
+          scrub: 0.5,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            const p = self.progress;
+            if (islandProgressFill) {
+              gsap.set(islandProgressFill, { scaleX: p });
+            }
+            const nextMode = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+            if (nextMode !== activeIslandMode) {
+              setIslandDemoState(nextMode, true);
+            }
+          },
+        });
+      }
+
+      return () => {
+        teardownPinTrigger = null;
+        islandPinTrigger = null;
+      };
+    });
+
+    // 3. Always-On Chapter HUD Tracker (registered with refreshPriority: -1 so pin spacers compute first)
     document.querySelectorAll("[data-chapter-name]").forEach((sec) => {
       const label = sec.getAttribute("data-chapter-name");
       ScrollTrigger.create({
@@ -492,302 +887,6 @@
       });
     });
 
-    // 2. Full Motion Choreography (strictly gated away from prefers-reduced-motion)
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // A. Rehearsed Above-the-Fold Hero Arrival (from visible DOM defaults)
-      const heroTl = gsap.timeline({ defaults: { ease: "expo.out" } });
-      heroTl
-        .from(".hero-copy h1", {
-          y: 28,
-          opacity: 0,
-          duration: 0.78,
-          clearProps: "transform,opacity",
-        })
-        .from(
-          ".hero-copy .lead, .hero-actions, .hero-meta",
-          {
-            y: 18,
-            opacity: 0,
-            duration: 0.62,
-            stagger: 0.08,
-            clearProps: "transform,opacity",
-          },
-          "-=0.48",
-        )
-        .from(
-          ".stage-switcher-wrap",
-          {
-            y: 14,
-            opacity: 0,
-            duration: 0.5,
-            clearProps: "transform,opacity",
-          },
-          "-=0.42",
-        )
-        .from(
-          ".hero-stage-shell",
-          {
-            y: 24,
-            scale: 0.97,
-            opacity: 0,
-            duration: 0.78,
-            clearProps: "transform,opacity",
-          },
-          "-=0.45",
-        );
-
-      // Subtle scrubbed depth settle as Hero scrolls away
-      gsap.to(".hero-stage-shell", {
-        y: -26,
-        scale: 0.985,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".hero",
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.8,
-        },
-      });
-
-      // B. Focal Moment — Scroll-Driven 3-Layer Architectural Dissection (#teardown)
-      const teardownEl = document.getElementById("teardown");
-      if (teardownEl && stack && expIsland && expUi && expCore) {
-        gsap.from("#teardown .split-copy > h2, #teardown .split-copy > .body-copy", {
-          y: 22,
-          opacity: 0,
-          duration: 0.65,
-          stagger: 0.08,
-          ease: "expo.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: teardownEl,
-            start: "top 78%",
-            once: true,
-          },
-        });
-
-        gsap.from("#teardown .layer-row", {
-          x: -14,
-          opacity: 0,
-          duration: 0.52,
-          stagger: 0.07,
-          ease: "expo.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: "#teardown .layer-list",
-            start: "top 82%",
-            once: true,
-          },
-        });
-
-        // Scrubbed 3D depth progression across the section (yields immediately if user clicks a layer)
-        ScrollTrigger.create({
-          trigger: teardownEl,
-          start: "top 68%",
-          end: "bottom 38%",
-          scrub: 0.65,
-          onUpdate: (self) => {
-            if (userLockedLayer) return;
-            const p = self.progress;
-            const stageIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
-            if (stageIdx !== activeLayerIdx) setLayerTabUI(stageIdx);
-
-            // Smoothly interpolate 3D dissection pose from progress 0 -> 1
-            const rotX = 16 - p * 6 + (p > 0.5 ? (p - 0.5) * 24 : 0);
-            const rotY = -14 + p * 27;
-            const sc = 0.96 + Math.sin(p * Math.PI) * 0.035;
-            gsap.set(stack, { rotationX: rotX, rotationY: rotY, scale: sc });
-            gsap.set(expIsland, {
-              xPercent: -50,
-              z: 96 + p * 16,
-              y: -20 - p * 30,
-              opacity: stageIdx === 0 ? 1 : stageIdx === 1 ? 0.58 : 0.36,
-            });
-            gsap.set(expUi, {
-              z: 18 + Math.sin(p * Math.PI) * 38,
-              y: p > 0.5 ? -(p - 0.5) * 52 : 0,
-              opacity: stageIdx === 1 ? 1 : stageIdx === 0 ? 0.78 : 0.36,
-            });
-            gsap.set(expCore, {
-              z: -64 + p * 78,
-              y: 28 - p * 8,
-              opacity: stageIdx === 2 ? 1 : 0.54,
-            });
-          },
-          onLeaveBack: () => {
-            userLockedLayer = false;
-            applyLayerPose(0, true);
-          },
-        });
-      }
-
-      // C. Dynamic Island Section — Entrance + Scroll-Assisted State Preview
-      const islandDeepEl = document.getElementById("island-deep");
-      if (islandDeepEl) {
-        gsap.from("#island-deep .split-copy > *, #island-showcase", {
-          y: 22,
-          opacity: 0,
-          duration: 0.62,
-          stagger: 0.07,
-          ease: "expo.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: islandDeepEl,
-            start: "top 78%",
-            once: true,
-          },
-        });
-
-        ScrollTrigger.create({
-          trigger: islandDeepEl,
-          start: "top 62%",
-          end: "bottom 35%",
-          onUpdate: (self) => {
-            if (userLockedIsland) return;
-            const targetMode = self.progress < 0.34 ? 0 : self.progress < 0.68 ? 1 : 2;
-            if (targetMode !== activeIslandMode) {
-              setIslandDemoState(targetMode, true);
-            }
-          },
-          onLeaveBack: () => {
-            userLockedIsland = false;
-          },
-        });
-      }
-
-      // D. Interface Gallery — Clipped Plate Reveal (img + figcaption) + Clean Desktop Column Depth
-      const galleryEl = document.getElementById("gallery");
-      if (galleryEl) {
-        gsap.from("#gallery .section-head > *", {
-          y: 20,
-          opacity: 0,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: "expo.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: galleryEl,
-            start: "top 80%",
-            once: true,
-          },
-        });
-
-        document.querySelectorAll("#gallery .plate").forEach((plate, i) => {
-          const img = plate.querySelector("img");
-          const caption = plate.querySelector("figcaption");
-          const delay = (i % 2) * 0.08;
-
-          if (img) {
-            gsap.fromTo(
-              img,
-              { opacity: 0, clipPath: "inset(0% 0% 10% 0% round 16px)" },
-              {
-                opacity: 1,
-                clipPath: "inset(0% 0% 0% 0% round 16px)",
-                duration: 0.78,
-                delay,
-                ease: "expo.out",
-                clearProps: "opacity,clipPath",
-                scrollTrigger: {
-                  trigger: plate,
-                  start: "top 84%",
-                  once: true,
-                },
-              },
-            );
-          }
-
-          if (caption) {
-            gsap.from(caption, {
-              y: 16,
-              opacity: 0,
-              duration: 0.6,
-              delay: delay + 0.08,
-              ease: "expo.out",
-              clearProps: "transform,opacity",
-              scrollTrigger: {
-                trigger: plate,
-                start: "top 84%",
-                once: true,
-              },
-            });
-          }
-        });
-      }
-
-      // E. Engineering Spec Ledger — Crisp Hairline Row Stagger (capped total delay)
-      const archEl = document.getElementById("architecture");
-      if (archEl) {
-        gsap.from("#architecture .section-head > *", {
-          y: 20,
-          opacity: 0,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: "expo.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: archEl,
-            start: "top 80%",
-            once: true,
-          },
-        });
-
-        gsap.from("#architecture .spec-row", {
-          y: 18,
-          opacity: 0,
-          duration: 0.54,
-          stagger: 0.055,
-          ease: "expo.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: "#architecture .spec-ledger",
-            start: "top 82%",
-            once: true,
-          },
-        });
-      }
-
-      // F. Closing Download Band — Confident Arrival
-      const closingEl = document.getElementById("download");
-      if (closingEl) {
-        gsap.from("#download .closing-copy > *, #download .closing-actions", {
-          y: 20,
-          opacity: 0,
-          duration: 0.64,
-          stagger: 0.08,
-          ease: "expo.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: closingEl,
-            start: "top 84%",
-            once: true,
-          },
-        });
-      }
-    });
-
-    // 3. Desktop-Only Editorial Column Depth Scrub (reverts cleanly below 901px)
-    mm.add("(min-width: 901px) and (prefers-reduced-motion: no-preference)", () => {
-      document.querySelectorAll("#gallery .plate").forEach((plate, i) => {
-        const shift = i % 2 === 0 ? -14 : 16;
-        gsap.fromTo(
-          plate,
-          { y: -shift * 0.5 },
-          {
-            y: shift,
-            ease: "none",
-            scrollTrigger: {
-              trigger: plate,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.9,
-            },
-          },
-        );
-      });
-    });
-
-    // Ensure ScrollTrigger recalculates once web fonts & images settle
     window.addEventListener("load", () => {
       ScrollTrigger.refresh();
     });
