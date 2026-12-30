@@ -34,6 +34,7 @@
   let newName = $state("");
   let busy = $state(false);
   let addedIds = $state<Set<number>>(new Set());
+  let lastTrackId: number | null = null;
   let rootEl = $state<HTMLDivElement | null>(null);
   let triggerEl = $state<HTMLButtonElement | null>(null);
   let popoverEl = $state<HTMLDivElement | null>(null);
@@ -49,6 +50,15 @@
 
   const canAdd = $derived(trackId !== null);
   const d = (ms: number) => (reduced ? 0 : ms);
+
+  // Reset per-track "Added" checkmarks whenever the active track changes.
+  $effect(() => {
+    const currentId = trackId;
+    if (currentId !== lastTrackId) {
+      lastTrackId = currentId;
+      addedIds = new Set();
+    }
+  });
 
   const popoverStyle = $derived.by(() => {
     if (!popCoords) return "";
@@ -153,10 +163,12 @@
 
   async function pick(playlistId: number, e: MouseEvent): Promise<void> {
     e.stopPropagation();
-    if (!canAdd || trackId === null || busy) return;
+    const targetTrackId = trackId;
+    if (!canAdd || targetTrackId === null || busy) return;
     busy = true;
     try {
-      await addTrackToPlaylistStore(playlistId, trackId);
+      await addTrackToPlaylistStore(playlistId, targetTrackId);
+      if (trackId !== targetTrackId) return;
       const next = new Set(addedIds);
       next.add(playlistId);
       addedIds = next;
@@ -178,15 +190,18 @@
     e.preventDefault();
     e.stopPropagation();
     const trimmed = newName.trim();
+    const targetTrackId = trackId;
     if (!trimmed || busy) return;
     busy = true;
     try {
       const created = await createPlaylistStore(trimmed);
-      if (created && canAdd && trackId !== null) {
-        await addTrackToPlaylistStore(created.id, trackId);
-        const next = new Set(addedIds);
-        next.add(created.id);
-        addedIds = next;
+      if (created && canAdd && targetTrackId !== null) {
+        await addTrackToPlaylistStore(created.id, targetTrackId);
+        if (trackId === targetTrackId) {
+          const next = new Set(addedIds);
+          next.add(created.id);
+          addedIds = next;
+        }
       }
       newName = "";
       creating = false;
@@ -386,6 +401,12 @@
     gap: 2px;
     max-height: 210px;
     overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .pop-list::-webkit-scrollbar {
+    display: none;
   }
 
   .pop-item {

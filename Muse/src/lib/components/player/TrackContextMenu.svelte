@@ -611,6 +611,12 @@
     gap: 2px;
     max-height: 200px;
     overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .pl-list::-webkit-scrollbar {
+    display: none;
   }
 
   .info-list {
