@@ -786,6 +786,8 @@ pub fn run() {
             commands::provider_add_to_playlist,
             commands::import_spotify_playlist,
             commands::open_external_url,
+            commands::updates::check_app_update,
+            commands::updates::open_github_link,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Muse");

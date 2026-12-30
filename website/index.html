@@ -26,10 +26,19 @@
     />
     <meta name="twitter:image" content="https://gusjoko.github.io/Muse-ic-Player/assets/app-live.png" />
     <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
     <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
     <script defer src="./app.js"></script>
+    <script type="module" src="./sculta-stage.js"></script>
   </head>
   <body>
     <header class="site-header">
@@ -77,9 +86,23 @@
     </header>
 
     <main id="top">
-      <!-- HERO: Direct proof + immediate Download CTA + Dual Film/Live App Theater -->
+      <!-- HERO: Direct proof + Sculta 3D Squircle Emblem + GitHub CTAs + Dual Film/Live Stage -->
       <section class="hero container" data-chapter-name="Overview">
         <div class="hero-copy">
+          <div
+            class="hero-emblem-3d"
+            id="hero-squircle-3d"
+            role="img"
+            aria-label="Interactive 3D glass and anodized aluminum Muse icon"
+          >
+            <img
+              class="emblem-fallback"
+              src="./assets/muse-icon.png"
+              alt=""
+              width="88"
+              height="88"
+            />
+          </div>
           <h1>Music, without the weight.</h1>
           <p class="lead">
             Lossless local audio, word-synced lyrics, and a native Win32 Dynamic Island built in Rust.
@@ -111,7 +134,7 @@
               View Releases
             </a>
           </div>
-          <p class="hero-meta">v0.1.0 Windows x64 installer (37.6 MB), libmpv bundled, GPL-3.0</p>
+          <p class="hero-meta">v0.1.1 Windows x64 installer (37.6 MB), libmpv bundled, GPL-3.0</p>
         </div>
 
         <!-- Interactive Stage Switcher: 28s Blender 3D Launch Film vs Live Windows Capture -->
@@ -262,7 +285,15 @@
             </div>
           </div>
 
-          <div class="exploded-stage" aria-label="Layered architecture preview">
+          <div class="exploded-stage" id="exploded-stage" aria-label="Layered 3D hardware architecture preview">
+            <div
+              class="teardown-3d-stage"
+              id="teardown-3d-stage"
+              role="img"
+              aria-label="Interactive 3D exploded hardware stack of Win32 Dynamic Island, Svelte 5 Liquid Glass UI, and Rust Audio Core"
+            ></div>
+            <p class="stage-drag-hint">Scroll to dissect or drag to orbit in 3D</p>
+
             <div class="exploded-stack" id="exploded-stack">
               <div class="exp-layer exp-layer-core" id="exp-core">
                 <div class="core-slab">
@@ -521,7 +552,7 @@
           <div class="closing-copy">
             <h2>Ready for your Windows desktop.</h2>
             <p class="body-copy">
-              Muse v0.1.0 is free, open source, and ships with libmpv bundled inside the installer.
+              Muse v0.1.1 is free, open source, and ships with libmpv bundled inside the installer.
               Visit the GitHub repository, leave a star, and grab the Windows build from Releases.
             </p>
           </div>

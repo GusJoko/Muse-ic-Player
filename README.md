@@ -2,7 +2,7 @@
 
 A modern, lightweight Windows desktop music player built with **Tauri 2**, **Svelte 5**, and **Rust** — combining lossless local playback, synchronized lyrics with romanization/translation, a native Win32 Dynamic Island, and optional personal streaming integrations in a **Blue Liquid Glass** interface.
 
-**Website:** [https://gusjoko.github.io/Muse-ic-Player/](https://gusjoko.github.io/Muse-ic-Player/) · **Download:** [Latest Windows Installer (`v0.1.0`)](https://github.com/GusJoko/Muse-ic-Player/releases/latest)
+**Website:** [https://gusjoko.github.io/Muse-ic-Player/](https://gusjoko.github.io/Muse-ic-Player/) · **Download:** [Latest Windows Installer (`v0.1.1`)](https://github.com/GusJoko/Muse-ic-Player/releases/latest)
 
 ---
 
@@ -41,10 +41,10 @@ A modern, lightweight Windows desktop music player built with **Tauri 2**, **Sve
 
 ```powershell
 # 1. Download & verify pinned libmpv-2.dll (API 2.7) and generate mpv.lib
-powershell -ExecutionPolicy Bypass -File .\spot\download-libmpv.ps1
+powershell -ExecutionPolicy Bypass -File .\Muse\download-libmpv.ps1
 
 # 2. Install frontend dependencies & start development mode
-cd spot
+cd Muse
 pnpm install
 pnpm tauri dev
 ```
@@ -52,14 +52,14 @@ pnpm tauri dev
 ### Build Production Installer
 
 ```powershell
-cd spot
+cd Muse
 pnpm tauri build --bundles nsis
 ```
 
 ### Quality Checks
 
 ```powershell
-cd spot
+cd Muse
 pnpm check
 pnpm format:check
 

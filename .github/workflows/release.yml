@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: spot/pnpm-lock.yaml
+          cache-dependency-path: Muse/pnpm-lock.yaml
 
       - name: Setup Rust stable
         uses: dtolnay/rust-toolchain@stable
@@ -35,20 +35,20 @@ jobs:
       - name: Cache Rust build artifacts
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: "spot/src-tauri -> target"
+          workspaces: "Muse/src-tauri -> target"
 
       - name: Download & verify libmpv (API 2.7 + mpv.lib)
         shell: pwsh
-        run: ./spot/download-libmpv.ps1 -Force
+        run: ./Muse/download-libmpv.ps1 -Force
 
       - name: Install frontend dependencies
-        run: pnpm --dir spot install --frozen-lockfile
+        run: pnpm --dir Muse install --frozen-lockfile
 
       - name: Run frontend type check
-        run: pnpm --dir spot check
+        run: pnpm --dir Muse check
 
       - name: Build Muse NSIS installer
-        run: pnpm --dir spot tauri build --bundles nsis
+        run: pnpm --dir Muse tauri build --bundles nsis
 
       - name: Upload installer artifact (workflow_dispatch)
         if: github.event_name == 'workflow_dispatch'
@@ -56,7 +56,7 @@ jobs:
         with:
           name: Muse-windows-x64-installer
           path: |
-            spot/src-tauri/target/release/bundle/nsis/*-setup.exe
+            Muse/src-tauri/target/release/bundle/nsis/*-setup.exe
             THIRD_PARTY_NOTICES.md
 
       - name: Publish GitHub Release
@@ -70,5 +70,5 @@ jobs:
             2. If Windows SmartScreen shows *"Windows protected your PC"* (expected for unsigned open-source builds), click **More info → Run anyway**.
             3. Optional: to stream from YouTube Music, open **Settings** inside Muse and toggle **YouTube Music** on.
           files: |
-            spot/src-tauri/target/release/bundle/nsis/*-setup.exe
+            Muse/src-tauri/target/release/bundle/nsis/*-setup.exe
             THIRD_PARTY_NOTICES.md

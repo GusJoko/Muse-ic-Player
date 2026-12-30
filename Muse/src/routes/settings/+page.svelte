@@ -42,7 +42,18 @@
     saveProviderConfig,
     testProvider,
   } from "$lib/stores/providers.svelte";
+  import {
+    MUSE_GITHUB_AUTHOR_URL,
+    MUSE_GITHUB_REPO_URL,
+    openGithubLink,
+  } from "$lib/services/tauri/updates";
   import { spotifyImport, startSpotifyImport } from "$lib/stores/spotifyImport.svelte";
+  import {
+    openUpdatePopup,
+    runUpdateCheck,
+    setAutoCheckUpdates,
+    updatesStore,
+  } from "$lib/stores/updates.svelte";
 
   const VISIBLE_KEY = "spot.dynamicIsland.visible";
   const ON_TOP_KEY = "spot.dynamicIsland.alwaysOnTop";
@@ -55,7 +66,7 @@
   const DISCORD_ENABLED_KEY = "spot.discord.enabled";
   const DISCORD_CLIENT_ID_KEY = "spot.discord.clientId";
 
-  type Tab = "all" | "audio" | "island" | "integrations" | "lyrics" | "appearance";
+  type Tab = "all" | "audio" | "island" | "integrations" | "lyrics" | "appearance" | "about";
   const tabs: { id: Tab; label: string }[] = [
     { id: "all", label: "All" },
     { id: "audio", label: "Audio & Controls" },
@@ -63,6 +74,7 @@
     { id: "integrations", label: "Streaming" },
     { id: "lyrics", label: "Lyrics" },
     { id: "appearance", label: "Appearance" },
+    { id: "about", label: "Updates & About" },
   ];
 
   let activeTab = $state<Tab>("all");
@@ -744,8 +756,101 @@
     </section>
   {/if}
 
+  {#if show("about")}
+    <section class="group" aria-labelledby="sec-about">
+      <header class="group-head">
+        <h2 id="sec-about">Updates &amp; About</h2>
+      </header>
+
+      <div class="row">
+        <div class="copy">
+          <span class="label">Check for updates on launch</span>
+          <span class="hint">Checks GitHub Releases in the background without interrupting playback.</span>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={updatesStore.autoCheck}
+          aria-label="Check for updates on launch"
+          class={{ toggle: true, on: updatesStore.autoCheck }}
+          onclick={() => setAutoCheckUpdates(!updatesStore.autoCheck)}
+        >
+          <span class="knob"></span>
+        </button>
+      </div>
+
+      <div class="row">
+        <div class="copy">
+          <span class="label">Muse v{updatesStore.result?.currentVersion ?? "0.1.1"}</span>
+          {#if updatesStore.checking}
+            <span class="hint">Checking GitHub Releases…</span>
+          {:else if updatesStore.error}
+            <span class="hint update-error">{updatesStore.error}</span>
+          {:else if updatesStore.result?.updateAvailable}
+            <span class="hint update-available">
+              Update available: v{updatesStore.result.latestVersion}
+            </span>
+          {:else if updatesStore.result}
+            <span class="hint">You’re on the latest version.</span>
+          {:else}
+            <span class="hint">Open source under GPL-3.0.</span>
+          {/if}
+        </div>
+        <div class="about-actions">
+          {#if updatesStore.result?.updateAvailable}
+            <button type="button" class="pill-btn" onclick={openUpdatePopup}>
+              View update
+            </button>
+          {/if}
+          <button
+            type="button"
+            class="pill-btn"
+            disabled={updatesStore.checking}
+            onclick={() => void runUpdateCheck({ silent: false, forceOpen: true })}
+          >
+            {updatesStore.checking ? "Checking…" : "Check now"}
+          </button>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="copy">
+          <span class="label">Created by GusJoko</span>
+          <span class="hint">github.com/GusJoko</span>
+        </div>
+        <div class="about-actions">
+          <button
+            type="button"
+            class="pill-btn link-pill"
+            onclick={() => void openGithubLink(MUSE_GITHUB_AUTHOR_URL).catch(() => {})}
+          >
+            <Icon name="external-link" size={13} />
+            <span>GitHub @GusJoko</span>
+          </button>
+          <button
+            type="button"
+            class="pill-btn link-pill"
+            onclick={() => void openGithubLink(MUSE_GITHUB_REPO_URL).catch(() => {})}
+          >
+            <Icon name="external-link" size={13} />
+            <span>Repository</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  {/if}
+
   {#if activeTab === "all"}
-    <footer class="about-foot">Muse v0.1.0 · GPL-3.0 · github.com/GusJoko</footer>
+    <footer class="about-foot">
+      <span>Muse v{updatesStore.result?.currentVersion ?? "0.1.1"} · GPL-3.0 · Created by</span>
+      <button
+        type="button"
+        class="foot-link"
+        onclick={() => void openGithubLink(MUSE_GITHUB_AUTHOR_URL).catch(() => {})}
+      >
+        github.com/GusJoko
+      </button>
+    </footer>
   {/if}
 </section>
 
@@ -1222,14 +1327,58 @@
     cursor: pointer;
   }
 
-  .pill-btn:hover {
+  .pill-btn:hover:not(:disabled) {
     background: rgba(56, 189, 248, 0.32);
   }
 
+  .pill-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .about-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .link-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .update-available {
+    color: #7dd3fc;
+    font-weight: 600;
+  }
+
+  .update-error {
+    color: #fca5a5;
+  }
+
   .about-foot {
+    display: flex;
+    align-items: center;
+    gap: 5px;
     padding: 4px 4px 8px;
     font-size: 11.5px;
     color: var(--color-text-muted);
-    opacity: 0.72;
+    opacity: 0.8;
+  }
+
+  .foot-link {
+    border: none;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    color: var(--color-sky);
+    cursor: pointer;
+  }
+
+  .foot-link:hover {
+    text-decoration: underline;
   }
 </style>

@@ -374,6 +374,9 @@
 
   const applyLayerPose = (idx, animate = true) => {
     setLayerTabUI(idx);
+    if (window.__museSculta?.setTeardownLayer) {
+      window.__museSculta.setTeardownLayer(idx);
+    }
     if (!stack || !expIsland || !expUi || !expCore) return;
     const pose = layerPoses[idx] || layerPoses[0];
 
@@ -611,7 +614,7 @@
           "-=0.5",
         );
 
-      // Scrubbed Hero Departure (copy lifts softly, stage settles in 3D perspective)
+      // Scrubbed Hero Departure (copy lifts softly, stage settles in 3D perspective, 3D squircle pitches)
       gsap.to(".hero-copy", {
         y: -52,
         opacity: 0.2,
@@ -621,6 +624,9 @@
           start: "top top",
           end: "bottom 25%",
           scrub: 0.6,
+          onUpdate: (self) => {
+            window.__museSculta?.setHeroScroll?.(self.progress);
+          },
         },
       });
 
@@ -807,6 +813,7 @@
               if (teardownProgressFill) {
                 gsap.set(teardownProgressFill, { scaleX: p });
               }
+              window.__museSculta?.setTeardownProgress?.(p);
               const idx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
               if (idx !== activeLayerIdx) setLayerTabUI(idx);
             },

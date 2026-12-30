@@ -61,6 +61,10 @@ export const iconPaths = {
   chart: '<path d="M4 20h16M7 16v-5M12 16V7M17 16v-8" />',
   languages:
     '<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6" />',
+  download:
+    '<path d="M12 4v11M7.5 11.5 12 16l4.5-4.5M4 18.5h16" />',
+  "external-link":
+    '<path d="M14 5h5v5M19 5l-9 9M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />',
 } as const;
 
 export type IconName = keyof typeof iconPaths;

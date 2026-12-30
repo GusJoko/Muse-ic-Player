@@ -11,6 +11,7 @@
   import SidePanel from "$lib/components/player/SidePanel.svelte";
   import PlaybackCapsule from "$lib/components/player/PlaybackCapsule.svelte";
   import OfflineToast from "$lib/components/ui/OfflineToast.svelte";
+  import UpdatePopup from "$lib/components/ui/UpdatePopup.svelte";
   import {
     onNavigateTo,
     setIslandAlwaysOnTop,
@@ -33,6 +34,7 @@
   import { initLyrics, initLyricsSettings } from "$lib/stores/lyrics.svelte";
   import { initPlayback, playerUi, playback, runPlaybackCommand } from "$lib/stores/playback.svelte";
   import { initPlaylists } from "$lib/stores/playlists.svelte";
+  import { initUpdateCheck } from "$lib/stores/updates.svelte";
 
   let { children } = $props();
   const isIsland = $derived(page.url.pathname === "/island");
@@ -87,6 +89,7 @@
     void initLibrary();
     void initPlaylists();
     void initFavorites();
+    cleanups.push(initUpdateCheck());
     // Restore saved Appearance & Performance flags on boot (not only when Settings opens).
     try {
       const reduceBlur = window.localStorage.getItem("spot.appearance.reduceBlur") === "1";
@@ -147,6 +150,7 @@
 
       <TopBar />
       <OfflineToast />
+      <UpdatePopup />
 
       <div class="body">
         <Sidebar />
