@@ -10,15 +10,236 @@
     document.documentElement.classList.add("has-gsap");
   }
 
+  // --- Bilingual Dictionary (EN / ID — Everyday Listener-Friendly Copy) ---
+  const I18N = {
+    en: {
+      "page.title": "Muse: Fast, Lightweight Windows Music Player",
+      "ch.overview": "Overview",
+      "ch.how": "How it works",
+      "ch.island": "Floating Bar",
+      "ch.gallery": "Screenshots",
+      "ch.features": "Features",
+      "ch.github": "GitHub",
+      "nav.how": "How it works",
+      "nav.island": "Floating Bar",
+      "nav.gallery": "Screenshots",
+      "nav.features": "Features",
+      "nav.releases": "Releases",
+      "hero.title": "Music, without the weight.",
+      "hero.lead": "A fast Windows music player with live lyrics and a floating bar.",
+      "hero.ctaPrimary": "Get Muse on GitHub",
+      "hero.ctaSecondary": "View Releases",
+      "hero.meta": "Free for Windows 10 & 11, one-click installer, open source",
+      "hero.tabFilm": "Watch Preview",
+      "hero.tabLive": "Live App Screen",
+      "hero.captionDesktop": "Real Windows 11 screen. Click any pin to jump straight to that feature.",
+      "hero.captionMobile": "Real Windows 11 screen showing your monthly recap and player bar.",
+      "film.play": "Play",
+      "film.pause": "Pause",
+      "film.soundOff": "Sound Off",
+      "film.soundOn": "Sound On",
+      "film.fullscreen": "Fullscreen",
+      "hotspot.island": "Floating Bar",
+      "hotspot.stats": "Monthly Recap",
+      "hotspot.lyrics": "Live Lyrics",
+      "hotspot.engine": "Light on RAM",
+      "layers.title": "Built to stay fast and quiet.",
+      "layers.body":
+        "Music keeps playing smoothly even when you close the window to the tray. No lag, no heavy memory drain, and zero interruptions.",
+      "layers.l0Title": "Floating Mini Player",
+      "layers.l0Desc": "Always ready at the top of your screen without slowing down your PC.",
+      "layers.l1Title": "Clean Glass Interface",
+      "layers.l1Desc": "Browse songs, follow word-by-word lyrics, and check your monthly recap.",
+      "layers.l2Title": "Fast Audio Engine",
+      "layers.l2Desc": "Plays high-quality offline files and optional streams smoothly in the background.",
+      "layers.dragHint": "Scroll to explore or drag to rotate in 3D",
+      "island.title": "Control music without switching windows.",
+      "island.body":
+        "A tiny black bar sits quietly at the top of your screen. Hover to skip, scrub, or like a song, and it stays completely out of the way during fullscreen videos and games.",
+      "island.s0": "Hidden Line",
+      "island.s1": "Mini Bar",
+      "island.s2": "Full Controls",
+      "island.note0":
+        "Hidden line: tucked neatly at the top edge of your screen. Stays out of games and opens when you hover or click.",
+      "island.note1":
+        "Mini bar: shows album art, song title, and a live moving sound wave while you work.",
+      "island.note2":
+        "Full controls: scrub the timeline, adjust volume on hover, skip tracks, or like songs in one click.",
+      "island.cap0": "Tucked neatly at the top edge of your screen",
+      "island.cap1": "Mini Bar: album art, song title, and live sound wave",
+      "island.cap2": "Full Controls: timeline, playback buttons, volume, and Like",
+      "gallery.title": "Everything you need for daily listening.",
+      "gallery.body":
+        "Designed around how you actually listen, whether you play offline files or stream your favorites.",
+      "gallery.p1Title": "Live Lyrics, Romaji & Translation",
+      "gallery.p1Desc":
+        "Follow lyrics word by word, nudge the timing if a song is off-beat, and read Romaji or Indonesian and English translations right on screen.",
+      "gallery.p2Title": "Your Monthly Listening Recap",
+      "gallery.p2Desc":
+        "See your listening hours, most-played tracks, and favorite artists every month, kept privately on your own PC with no account needed.",
+      "gallery.p3Title": "High-Quality Offline Library",
+      "gallery.p3Desc":
+        "Add your music folders to play FLAC, WAV, MP3, M4A, and OGG offline, complete with album art and a slide-out lyrics panel.",
+      "gallery.p4Title": "Simple, Flexible Settings",
+      "gallery.p4Desc":
+        "Customize the floating bar, connect Discord status, import Spotify playlists, or turn on lighter visuals for older laptops.",
+      "features.title": "Small details that feel right.",
+      "features.body": "Fast to open, easy on your memory and battery, and built to stay out of your way.",
+      "features.f1Title": "Offline & Streaming Ready",
+      "features.f1Desc":
+        "Play your own high-quality music files offline, or optionally enable YouTube Music and personal music servers in Settings.",
+      "features.f2Title": "Works with Keyboard & Bluetooth",
+      "features.f2Desc":
+        "Control playback with keyboard media keys, Bluetooth headsets, the Windows lock screen, or global shortcuts while minimized.",
+      "features.f3Title": "Stays Light in the Background",
+      "features.f3Desc":
+        "Minimizing to the system tray puts the interface to sleep so Muse uses minimal memory while your music keeps playing.",
+      "features.f4Title": "Smarter Search & Recommendations",
+      "features.f4Desc":
+        "Puts original studio tracks above random covers or sped-up reuploads, and gently adapts to the songs you like or skip.",
+      "features.f5Title": "Import Spotify Playlists",
+      "features.f5Desc":
+        "Paste any public Spotify playlist link in Settings to recreate your playlist inside Muse in seconds.",
+      "features.f6Title": "Private & Discord Ready",
+      "features.f6Desc":
+        "Show your current song on Discord automatically. Zero ads, zero tracking, and your data never leaves your PC.",
+      "closing.title": "Ready for your Windows PC.",
+      "closing.body":
+        "Muse v0.1.1 is completely free and open source. Visit the GitHub repo, leave a star if you like it, and grab the one-click Windows installer from Releases.",
+      "closing.ctaPrimary": "Star & Get on GitHub",
+      "closing.ctaSecondary": "View Releases",
+      "footer.repo": "Repository",
+      "footer.notices": "Third-Party Notices",
+      "footer.tech": "Under the hood: built with Rust, Tauri 2, Svelte 5, native Win32, and local SQLite.",
+      "footer.disclaimer":
+        "Optional YouTube Music playback is off by default and never downloads copyrighted audio. Muse is an independent open-source project and is not affiliated with Google, YouTube, Spotify, Navidrome, Jellyfin, or Discord.",
+    },
+    id: {
+      "page.title": "Muse: Pemutar Musik Windows yang Ringan & Cepat",
+      "ch.overview": "Beranda",
+      "ch.how": "Cara Kerja",
+      "ch.island": "Dynamic Island",
+      "ch.gallery": "Tampilan",
+      "ch.features": "Fitur",
+      "ch.github": "GitHub",
+      "nav.how": "Cara Kerja",
+      "nav.island": "Dynamic Island",
+      "nav.gallery": "Tampilan",
+      "nav.features": "Fitur",
+      "nav.releases": "Rilis",
+      "hero.title": "Musik jernih, tanpa bikin berat.",
+      "hero.lead": "Pemutar musik Windows ringan dengan lirik berjalan dan bar mengambang.",
+      "hero.ctaPrimary": "Ambil Muse di GitHub",
+      "hero.ctaSecondary": "Lihat Rilis",
+      "hero.meta": "Gratis untuk Windows 10 & 11, installer sekali klik, open source",
+      "hero.tabFilm": "Tonton Video",
+      "hero.tabLive": "Tampilan Asli",
+      "hero.captionDesktop": "Tangkapan asli Windows 11. Klik pin mana saja untuk melihat fiturnya.",
+      "hero.captionMobile": "Tangkapan asli Windows 11 menampilkan rekap bulanan dan kontrol lagu.",
+      "film.play": "Putar",
+      "film.pause": "Jeda",
+      "film.soundOff": "Suara Mati",
+      "film.soundOn": "Suara Nyala",
+      "film.fullscreen": "Layar Penuh",
+      "hotspot.island": "Dynamic Island",
+      "hotspot.stats": "Rekap Bulanan",
+      "hotspot.lyrics": "Lirik Berjalan",
+      "hotspot.engine": "Hemat RAM",
+      "layers.title": "Dirancang supaya tetap ringan.",
+      "layers.body":
+        "Musik tetap jalan mulus meski jendela ditutup ke system tray. Tanpa lag, hemat RAM, dan tidak mengganggu kerjaan atau game.",
+      "layers.l0Title": "Kontrol Mengambang",
+      "layers.l0Desc": "Selalu siap di tepi atas layar tanpa bikin laptop atau PC melambat.",
+      "layers.l1Title": "Tampilan Kaca yang Rapi",
+      "layers.l1Desc": "Jelajahi lagu, ikuti lirik per kata, dan cek rekap bulanan dengan nyaman.",
+      "layers.l2Title": "Mesin Audio Cepat",
+      "layers.l2Desc": "Memutar file offline kualitas tinggi maupun streaming opsional dengan mulus.",
+      "layers.dragHint": "Scroll untuk membedah atau geser untuk memutar 3D",
+      "island.title": "Atur musik tanpa pindah jendela.",
+      "island.body":
+        "Bar kecil berwarna hitam pekat hadir tenang di tepi atas layar. Arahkan kursor untuk ganti lagu, geser durasi, atau klik suka, dan otomatis menyingkir saat nonton atau main game fullscreen.",
+      "island.s0": "Garis Tipis",
+      "island.s1": "Bar Mini",
+      "island.s2": "Kontrol Penuh",
+      "island.note0":
+        "Garis tipis: bersembunyi rapi di tepi atas layar. Tidak mengganggu game dan langsung terbuka saat diarahkan kursor atau diklik.",
+      "island.note1":
+        "Bar mini: menampilkan sampul album, judul lagu, dan gelombang suara bergerak selagi kamu beraktivitas.",
+      "island.note2":
+        "Kontrol penuh: geser durasi lagu, atur volume, pindah lagu, atau klik suka langsung dalam sekali klik.",
+      "island.cap0": "Terselip rapi di tepi atas layar",
+      "island.cap1": "Bar Mini: sampul album, judul lagu, dan gelombang suara",
+      "island.cap2": "Kontrol Penuh: durasi, tombol putar, volume, dan Suka",
+      "gallery.title": "Semua yang kamu butuh tiap hari.",
+      "gallery.body":
+        "Dibuat mengikuti cara kamu benar-benar mendengarkan musik, baik file offline di PC maupun streaming favorit.",
+      "gallery.p1Title": "Lirik Berjalan, Romaji & Terjemahan",
+      "gallery.p1Desc":
+        "Ikuti lirik yang menyala kata demi kata, geser timing jika sedikit meleset, dan baca Romaji atau terjemahan Indonesia/Inggris langsung di layar.",
+      "gallery.p2Title": "Rekap Musik Bulanan Privat",
+      "gallery.p2Desc":
+        "Lihat total jam dengar, lagu paling sering diputar, dan artis favoritmu tiap bulan, tersimpan aman di PC sendiri tanpa perlu login.",
+      "gallery.p3Title": "Koleksi Musik Offline Kualitas Tinggi",
+      "gallery.p3Desc":
+        "Tambahkan folder musikmu untuk memutar FLAC, WAV, MP3, M4A, dan OGG tanpa internet, lengkap dengan sampul album dan panel lirik samping.",
+      "gallery.p4Title": "Pengaturan Simpel & Fleksibel",
+      "gallery.p4Desc":
+        "Atur perilaku Dynamic Island, sambungkan status Discord, impor playlist Spotify, atau aktifkan mode ringan untuk laptop lama.",
+      "features.title": "Detail kecil yang bikin makin betah.",
+      "features.body": "Cepat dibuka, ramah RAM dan baterai, serta dirancang supaya nyaman dipakai seharian.",
+      "features.f1Title": "Bisa Offline Maupun Streaming",
+      "features.f1Desc":
+        "Putar koleksi file musik lokal kualitas tinggi tanpa internet, atau aktifkan YouTube Music & server musik pribadi secara opsional di Pengaturan.",
+      "features.f2Title": "Cocok dengan Keyboard & Bluetooth",
+      "features.f2Desc":
+        "Atur lagu lewat tombol media keyboard, headset Bluetooth, layar kunci Windows, atau pintasan tombol meski jendela sedang diminimize.",
+      "features.f3Title": "Tetap Hemat RAM di Background",
+      "features.f3Desc":
+        "Menutup jendela ke tray akan mengistirahatkan tampilan layar sehingga pemakaian RAM jauh lebih irit sementara musik tetap jalan.",
+      "features.f4Title": "Pencarian Pintar & Lebih Akurat",
+      "features.f4Desc":
+        "Mengutamakan lagu asli studio di hasil teratas (bukan cover acak atau versi sped-up), dan menyesuaikan rekomendasi dari lagu yang kamu suka.",
+      "features.f5Title": "Impor Playlist dari Spotify",
+      "features.f5Desc":
+        "Cukup tempel tautan playlist publik Spotify di Pengaturan untuk memindahkan daftar lagumu ke Muse dalam hitungan detik.",
+      "features.f6Title": "Privat & Terhubung ke Discord",
+      "features.f6Desc":
+        "Tampilkan lagu yang sedang diputar di status Discord secara otomatis. Tanpa iklan, tanpa pelacakan, dan data tetap di PC-mu.",
+      "closing.title": "Siap dipasang di PC Windows kamu.",
+      "closing.body":
+        "Muse v0.1.1 sepenuhnya gratis dan open source. Kunjungi halaman GitHub-nya, kasih star kalau kamu suka, lalu unduh installer Windows sekali klik dari halaman Rilis.",
+      "closing.ctaPrimary": "Star & Ambil di GitHub",
+      "closing.ctaSecondary": "Lihat Rilis",
+      "footer.repo": "Repositori",
+      "footer.notices": "Atribusi Pihak Ketiga",
+      "footer.tech": "Di balik layar: dibangun dengan Rust, Tauri 2, Svelte 5, Win32 native, dan SQLite lokal.",
+      "footer.disclaimer":
+        "Integrasi YouTube Music bersifat opsional, mati secara bawaan, dan tidak pernah mengunduh audio berhak cipta. Muse adalah proyek open-source independen dan tidak berafiliasi dengan Google, YouTube, Spotify, Navidrome, Jellyfin, atau Discord.",
+    },
+  };
+
+  const LANG_STORAGE_KEY = "muse.web.lang";
+  let currentLang = "en";
+  try {
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === "en" || saved === "id") {
+      currentLang = saved;
+    }
+  } catch {}
+
+  const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || "";
+
   // --- Utility: Screen-Reader-Safe Split-Word Kinetic Masking ---
   const splitHeadingWords = (el) => {
-    if (!el || el.dataset.splitDone === "true") {
-      return el ? Array.from(el.querySelectorAll(".word-inner")) : [];
+    if (!el) return [];
+    const raw = (el.getAttribute("aria-label") || el.textContent || "").trim();
+    if (el.dataset.splitDone === "true" && el.dataset.splitText === raw) {
+      return Array.from(el.querySelectorAll(".word-inner"));
     }
-    const raw = (el.textContent || "").trim();
     if (!raw) return [];
     el.setAttribute("aria-label", raw);
     el.dataset.splitDone = "true";
+    el.dataset.splitText = raw;
     const words = raw.split(/\s+/);
     el.textContent = "";
     const inners = [];
@@ -42,7 +263,8 @@
   const islandToggle = document.getElementById("live-island-toggle");
   const islandDrawer = document.getElementById("live-island-drawer");
   const islandChapterLabel = document.getElementById("island-chapter-label");
-  let currentChapter = islandChapterLabel ? islandChapterLabel.textContent : "Overview";
+  let currentChapterKey = "ch.overview";
+  let currentChapter = t(currentChapterKey);
 
   const setIslandOpen = (open) => {
     if (!liveIsland || !islandToggle) return;
@@ -100,8 +322,11 @@
     }
   };
 
-  const setChapterLabel = (nextLabel) => {
-    if (!islandChapterLabel || !nextLabel || nextLabel === currentChapter) return;
+  const setChapterLabel = (chapterKey, force = false) => {
+    if (!islandChapterLabel || !chapterKey) return;
+    currentChapterKey = chapterKey;
+    const nextLabel = t(chapterKey);
+    if (!nextLabel || (!force && nextLabel === currentChapter)) return;
     currentChapter = nextLabel;
     if (!hasGsap) {
       islandChapterLabel.textContent = nextLabel;
@@ -150,7 +375,7 @@
   if (!prefersReduced() && window.Lenis) {
     lenis = new window.Lenis({
       duration: 1.12,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      easing: (tVal) => Math.min(1, 1.001 - Math.pow(2, -10 * tVal)),
       smoothWheel: true,
     });
     if (hasGsap) {
@@ -175,6 +400,9 @@
       window.scrollTo({ top: y, behavior: prefersReduced() ? "auto" : "smooth" });
     }
   };
+
+  let teardownPinTrigger = null;
+  let islandPinTrigger = null;
 
   const jumpTo = (selector) => {
     const target = document.querySelector(selector);
@@ -202,7 +430,7 @@
     });
   });
 
-  // --- Hero Dual Stage Tabs (Launch Film vs Live Capture + Bold Hotspot Pop-In) ---
+  // --- Hero Dual Stage Tabs (Watch Preview vs Live App Screen) ---
   const tabFilm = document.getElementById("tab-film");
   const tabLive = document.getElementById("tab-live");
   const panelFilm = document.getElementById("panel-film");
@@ -265,15 +493,16 @@
   const filmTrack = document.getElementById("film-track");
   const filmProgressFill = document.getElementById("film-progress-fill");
 
-  if (filmVideo) {
-    const syncFilmUI = () => {
-      if (filmPlayBtn) filmPlayBtn.textContent = filmVideo.paused ? "Play" : "Pause";
-      if (filmMuteBtn) {
-        filmMuteBtn.textContent = filmVideo.muted ? "Sound Off" : "Sound On";
-        filmMuteBtn.classList.toggle("is-on", !filmVideo.muted);
-      }
-    };
+  const syncFilmUI = () => {
+    if (!filmVideo) return;
+    if (filmPlayBtn) filmPlayBtn.textContent = filmVideo.paused ? t("film.play") : t("film.pause");
+    if (filmMuteBtn) {
+      filmMuteBtn.textContent = filmVideo.muted ? t("film.soundOff") : t("film.soundOn");
+      filmMuteBtn.classList.toggle("is-on", !filmVideo.muted);
+    }
+  };
 
+  if (filmVideo) {
     const togglePlay = () => {
       if (filmVideo.paused) filmVideo.play().catch(() => {});
       else filmVideo.pause();
@@ -331,7 +560,7 @@
     syncFilmUI();
   }
 
-  // --- Section 2: 3-Layer Exploded Architecture Stack ---
+  // --- Section 2: 3-Layer Exploded Stack ---
   const layerRows = Array.from(document.querySelectorAll(".layer-row"));
   const stack = document.getElementById("exploded-stack");
   const expIsland = document.getElementById("exp-island");
@@ -361,7 +590,6 @@
   ];
 
   let activeLayerIdx = 0;
-  let teardownPinTrigger = null;
 
   const setLayerTabUI = (idx) => {
     activeLayerIdx = idx;
@@ -419,12 +647,7 @@
 
   applyLayerPose(0, false);
 
-  // --- Section 3: Pure Win32 Dynamic Island State Morph ---
-  const islandNotes = [
-    "Hidden sliver: 112x10 px anchored at the top center of your monitor. Stays out of fullscreen apps and wakes after a 3-second hover or click.",
-    "Compact pill: solid-black Win32 overlay showing album cover, active title, and a live 5-bar waveform.",
-    "Expanded notch: interactive seekbar, playback transport, hover volume, and instant Like synced with SQLite.",
-  ];
+  // --- Section 3: Floating Dynamic Island State Morph ---
   const stateBtns = Array.from(document.querySelectorAll(".state-btn"));
   const islandNoteEl = document.getElementById("island-state-note");
   const diViews = [
@@ -436,7 +659,8 @@
   const islandProgressFill = document.getElementById("island-progress-fill");
 
   let activeIslandMode = 0;
-  let islandPinTrigger = null;
+
+  const islandNoteFor = (idx) => t(`island.note${idx}`) || t("island.note0");
 
   const setIslandDemoState = (idx, animate = true) => {
     const prevIdx = activeIslandMode;
@@ -450,7 +674,7 @@
 
     const nextView = diViews[idx];
     const prevView = diViews[prevIdx];
-    const nextNote = islandNotes[idx] || islandNotes[0];
+    const nextNote = islandNoteFor(idx);
 
     if (!hasGsap || !animate || prevIdx === idx) {
       diViews.forEach((view, i) => {
@@ -539,6 +763,69 @@
     });
   });
 
+  // --- Bilingual Switcher Engine (EN <-> ID) ---
+  const langBtns = Array.from(document.querySelectorAll(".lang-btn"));
+
+  const applyLanguage = (lang, fromUser = false) => {
+    if (lang !== "en" && lang !== "id") return;
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    document.title = t("page.title");
+
+    if (fromUser) {
+      try {
+        window.localStorage.setItem(LANG_STORAGE_KEY, lang);
+      } catch {}
+    }
+
+    langBtns.forEach((btn) => {
+      const on = btn.getAttribute("data-lang") === lang;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const key = el.getAttribute("data-i18n");
+      if (!key) return;
+      const val = t(key);
+      if (!val) return;
+      const isHeading = el.tagName === "H1" || el.tagName === "H2";
+      if (isHeading) {
+        el.removeAttribute("data-split-done");
+        el.removeAttribute("data-split-text");
+        el.setAttribute("aria-label", val);
+        el.textContent = val;
+        if (fromUser && hasGsap && !prefersReduced()) {
+          const words = splitHeadingWords(el);
+          gsap.fromTo(
+            words,
+            { yPercent: 40, opacity: 0 },
+            { yPercent: 0, opacity: 1, duration: 0.42, stagger: 0.025, ease: "expo.out", clearProps: "transform,opacity" },
+          );
+        }
+      } else {
+        el.textContent = val;
+      }
+    });
+
+    if (islandNoteEl) islandNoteEl.textContent = islandNoteFor(activeIslandMode);
+    syncFilmUI();
+    setChapterLabel(currentChapterKey, true);
+
+    if (fromUser && hasGsap) {
+      window.requestAnimationFrame(() => ScrollTrigger.refresh());
+    }
+  };
+
+  langBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const lang = btn.getAttribute("data-lang");
+      if (lang && lang !== currentLang) applyLanguage(lang, true);
+    });
+  });
+
+  // Apply initial language before GSAP splits headings
+  applyLanguage(currentLang, false);
   setIslandDemoState(0, false);
 
   // --- GSAP 3.12 + ScrollTrigger Full Reveal & Scroll Choreography ---
@@ -547,7 +834,6 @@
 
     // 1. Full-Motion Choreography (Desktop + Mobile, gated away from prefers-reduced-motion)
     mm.add("(prefers-reduced-motion: no-preference)", () => {
-      // Top global scroll progress hairline
       const pageProgress = document.getElementById("page-scroll-progress");
       if (pageProgress) {
         gsap.to(pageProgress, {
@@ -663,7 +949,6 @@
         });
       });
 
-      // Reveal body paragraphs & control bars cleanly right behind their heading
       document.querySelectorAll(".section .body-copy, .section .layer-list, .section .island-controls").forEach((el) => {
         gsap.from(el, {
           y: 28,
@@ -684,7 +969,6 @@
         const img = plate.querySelector("img");
         const caption = plate.querySelector("figcaption");
 
-        // Unmistakable scrubbed 3D lift as each plate rolls into viewport
         gsap.fromTo(
           plate,
           { y: 84, rotationX: 11, scale: 0.92, opacity: 0.2 },
@@ -739,7 +1023,7 @@
         }
       });
 
-      // D. Engineering Spec Ledger — Distinct Staggered Sweep
+      // D. Everyday Benefits Ledger — Distinct Staggered Sweep
       const specRows = document.querySelectorAll("#architecture .spec-row");
       if (specRows.length) {
         gsap.from(specRows, {
@@ -757,7 +1041,7 @@
         });
       }
 
-      // E. Closing Download Band — Scrubbed Rise + CTA Stagger
+      // E. Closing Band — Scrubbed Rise + CTA Stagger
       const closingEl = document.getElementById("download");
       if (closingEl) {
         gsap.fromTo(
@@ -796,7 +1080,6 @@
 
     // 2. Desktop-Only PINNED Scroll-Choreographed Showpieces (>= 901px)
     mm.add("(min-width: 901px) and (prefers-reduced-motion: no-preference)", () => {
-      // Pin 1: 3-Layer Architectural Dissection (#teardown)
       const teardownEl = document.getElementById("teardown");
       if (teardownEl && stack && expIsland && expUi && expCore) {
         const teardownTl = gsap.timeline({
@@ -822,7 +1105,6 @@
 
         teardownPinTrigger = teardownTl.scrollTrigger;
 
-        // Beat 0 -> 1: Flat start -> Dramatic Win32 Notch separation
         teardownTl
           .fromTo(
             stack,
@@ -838,21 +1120,16 @@
           )
           .fromTo(expUi, { z: 0, y: 0, scale: 1, opacity: 1 }, { ...layerPoses[0].ui, duration: 0.35 }, 0)
           .fromTo(expCore, { z: -20, y: 0, scale: 0.96, opacity: 0.35 }, { ...layerPoses[0].core, duration: 0.35 }, 0)
-
-          // Beat 1 -> 2: Svelte 5 UI surges into foreground
           .to(stack, { ...layerPoses[1].stack, duration: 0.9 }, 0.4)
           .to(expIsland, { ...layerPoses[1].island, duration: 0.9 }, 0.4)
           .to(expUi, { ...layerPoses[1].ui, duration: 0.9 }, 0.4)
           .to(expCore, { ...layerPoses[1].core, duration: 0.9 }, 0.4)
-
-          // Beat 2 -> 3: UI & Notch peel away to reveal Rust Audio & SQLite Core
           .to(stack, { ...layerPoses[2].stack, duration: 0.9 }, 1.4)
           .to(expIsland, { ...layerPoses[2].island, duration: 0.9 }, 1.4)
           .to(expUi, { ...layerPoses[2].ui, duration: 0.9 }, 1.4)
           .to(expCore, { ...layerPoses[2].core, duration: 0.9 }, 1.4);
       }
 
-      // Pin 2: Pure Win32 Dynamic Island 3-State Scroll Evolution (#island-deep)
       const islandDeepEl = document.getElementById("island-deep");
       if (islandDeepEl) {
         islandPinTrigger = ScrollTrigger.create({
@@ -882,15 +1159,15 @@
     });
 
     // 3. Always-On Chapter HUD Tracker (registered with refreshPriority: -1 so pin spacers compute first)
-    document.querySelectorAll("[data-chapter-name]").forEach((sec) => {
-      const label = sec.getAttribute("data-chapter-name");
+    document.querySelectorAll("[data-chapter-key]").forEach((sec) => {
+      const key = sec.getAttribute("data-chapter-key");
       ScrollTrigger.create({
         trigger: sec,
         start: "top 45%",
         end: "bottom 45%",
         refreshPriority: -1,
-        onEnter: () => setChapterLabel(label),
-        onEnterBack: () => setChapterLabel(label),
+        onEnter: () => setChapterLabel(key),
+        onEnterBack: () => setChapterLabel(key),
       });
     });
 
