@@ -58,21 +58,23 @@ mod win32_impl {
     };
     use windows_sys::Win32::Graphics::GdiPlus::{
         CombineModeReplace, FillModeAlternate, FontStyleBold, FontStyleRegular, GdipAddPathArc,
-        GdipClosePathFigure, GdipCreateBitmapFromStream, GdipCreateFont,
+        GdipCloneStringFormat, GdipClosePathFigure, GdipCreateBitmapFromStream, GdipCreateFont,
         GdipCreateFontFamilyFromName, GdipCreateFromHDC, GdipCreatePath, GdipCreatePen1,
         GdipCreateSolidFill, GdipCreateStringFormat, GdipDeleteBrush, GdipDeleteFont,
         GdipDeleteFontFamily, GdipDeleteGraphics, GdipDeletePath, GdipDeletePen,
         GdipDeleteStringFormat, GdipDisposeImage, GdipDrawEllipse, GdipDrawImageRectI,
         GdipDrawLine, GdipDrawPath, GdipDrawString, GdipFillEllipse, GdipFillPath, GdipFillPolygon,
-        GdipFillRectangle, GdipMeasureString, GdipResetClip, GdipRestoreGraphics, GdipSaveGraphics,
-        GdipSetClipPath, GdipSetClipRect, GdipSetInterpolationMode, GdipSetPenEndCap,
-        GdipSetPenStartCap, GdipSetPixelOffsetMode, GdipSetSmoothingMode, GdipSetStringFormatAlign,
+        GdipFillRectangle, GdipGetStringFormatFlags, GdipMeasureString, GdipResetClip,
+        GdipRestoreGraphics, GdipSaveGraphics, GdipSetClipPath, GdipSetClipRect,
+        GdipSetInterpolationMode, GdipSetPenEndCap, GdipSetPenStartCap, GdipSetPixelOffsetMode,
+        GdipSetSmoothingMode, GdipSetStringFormatAlign, GdipSetStringFormatFlags,
         GdipSetStringFormatLineAlign, GdipSetStringFormatTrimming, GdipSetTextRenderingHint,
-        GdiplusShutdown, GdiplusStartup, GdiplusStartupInput, GpBitmap, GpFont, GpFontFamily,
-        GpGraphics, GpPath, GpPen, GpSolidFill, GpStringFormat,
-        InterpolationModeHighQualityBicubic, LineCapRound, PixelOffsetModeHighQuality, PointF,
-        RectF, SmoothingModeAntiAlias, StringAlignmentCenter, StringAlignmentFar,
-        StringAlignmentNear, StringFormatFlagsNoWrap, StringTrimmingEllipsisCharacter,
+        GdipStringFormatGetGenericTypographic, GdiplusShutdown, GdiplusStartup,
+        GdiplusStartupInput, GpBitmap, GpFont, GpFontFamily, GpGraphics, GpPath, GpPen,
+        GpSolidFill, GpStringFormat, InterpolationModeHighQualityBicubic, LineCapRound,
+        PixelOffsetModeHighQuality, PointF, RectF, SmoothingModeAntiAlias, StringAlignmentCenter,
+        StringAlignmentFar, StringAlignmentNear, StringFormatFlagsMeasureTrailingSpaces,
+        StringFormatFlagsNoWrap, StringTrimmingEllipsisCharacter,
         TextRenderingHintAntiAliasGridFit, UnitPixel,
     };
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -2373,8 +2375,26 @@ mod win32_impl {
                 return;
             }
 
+            let mut generic_typo: *mut GpStringFormat = null_mut();
             let mut fmt: *mut GpStringFormat = null_mut();
-            GdipCreateStringFormat(StringFormatFlagsNoWrap, 0, &mut fmt);
+            if GdipStringFormatGetGenericTypographic(&mut generic_typo) == 0
+                && !generic_typo.is_null()
+                && GdipCloneStringFormat(generic_typo, &mut fmt) == 0
+                && !fmt.is_null()
+            {
+                let mut flags: i32 = 0;
+                GdipGetStringFormatFlags(fmt, &mut flags);
+                GdipSetStringFormatFlags(
+                    fmt,
+                    flags | StringFormatFlagsNoWrap | StringFormatFlagsMeasureTrailingSpaces,
+                );
+            } else {
+                GdipCreateStringFormat(
+                    StringFormatFlagsNoWrap | StringFormatFlagsMeasureTrailingSpaces,
+                    0,
+                    &mut fmt,
+                );
+            }
             GdipSetStringFormatAlign(fmt, StringAlignmentNear);
             GdipSetStringFormatLineAlign(fmt, StringAlignmentCenter);
 
@@ -2385,31 +2405,52 @@ mod win32_impl {
                 Height: h,
             };
 
-            // Case 1: Word-timed karaoke line -> running text camera locked to active word!
+            // Case 1: Word/syllable-timed karaoke line -> draw the FULL line as one
+            // string (preserving 100% native Segoe UI kerning and spaces) and clip
+            // cleanly into sung (white), active (sky blue), and upcoming (gray) bands.
             if let Some(words) = line.words.as_ref().filter(|ws| !ws.is_empty()) {
-                let mut spans: Vec<(Vec<u16>, f32, f32, u32)> = Vec::with_capacity(words.len());
-                let mut total_w = 0.0f32;
-                let mut focus_x: Option<f32> = None;
+                let mut full_wide: Vec<u16> = Vec::new();
+                let mut sung_u16: usize = 0;
+                let mut active_end_u16: usize = 0;
+                let mut active_frac: f32 = 0.0;
 
                 for (idx, word) in words.iter().enumerate() {
+                    let start_u16 = full_wide.len();
+                    full_wide.extend(word.s.encode_utf16());
+                    let end_u16 = full_wide.len();
+
                     let end_t = word
                         .d
                         .map(|d| word.t.saturating_add(d.max(80)))
                         .or_else(|| words.get(idx + 1).map(|nw| nw.t))
                         .or(next_line_t)
                         .unwrap_or_else(|| word.t.saturating_add(500));
-                    let color = mul_alpha(
-                        if pos_ms >= end_t {
-                            0xFFFFFFFF
-                        } else if pos_ms >= word.t {
-                            0xFF38BDF8
-                        } else {
-                            0xFF7D8DA1
-                        },
-                        alpha,
-                    );
-                    let wide: Vec<u16> = word.s.encode_utf16().collect();
-                    let mut bounds = RectF {
+
+                    if pos_ms >= end_t {
+                        sung_u16 = end_u16;
+                        if active_end_u16 < end_u16 {
+                            active_end_u16 = end_u16;
+                            active_frac = 1.0;
+                        }
+                    } else if pos_ms >= word.t {
+                        if sung_u16 < start_u16 {
+                            sung_u16 = start_u16;
+                        }
+                        active_end_u16 = end_u16;
+                        let span_ms = end_t.saturating_sub(word.t).max(1) as f32;
+                        active_frac =
+                            ((pos_ms.saturating_sub(word.t)) as f32 / span_ms).clamp(0.0, 1.0);
+                    }
+                }
+                if active_end_u16 < sung_u16 {
+                    active_end_u16 = sung_u16;
+                }
+
+                let measure_prefix = |len: usize| -> f32 {
+                    if len == 0 {
+                        return 0.0;
+                    }
+                    let mut b = RectF {
                         X: 0.0,
                         Y: 0.0,
                         Width: 0.0,
@@ -2417,33 +2458,30 @@ mod win32_impl {
                     };
                     GdipMeasureString(
                         gfx,
-                        wide.as_ptr(),
-                        wide.len() as i32,
+                        full_wide.as_ptr(),
+                        len as i32,
                         font,
                         &layout_box,
                         fmt,
-                        &mut bounds,
+                        &mut b,
                         null_mut(),
                         null_mut(),
                     );
-                    let adv = (bounds.Width - font_px * 0.24).max(font_px * 0.22);
-                    let word_x = total_w;
-                    if pos_ms >= word.t && pos_ms < end_t {
-                        let span_ms = end_t.saturating_sub(word.t).max(1) as f32;
-                        let frac =
-                            ((pos_ms.saturating_sub(word.t)) as f32 / span_ms).clamp(0.0, 1.0);
-                        focus_x = Some(word_x + adv * frac);
-                    } else if pos_ms >= end_t {
-                        focus_x = Some(word_x + adv);
-                    }
-                    total_w += adv;
-                    spans.push((wide, word_x, adv, color));
-                }
+                    b.Width
+                };
+
+                let total_w = measure_prefix(full_wide.len());
+                let sung_x = measure_prefix(sung_u16);
+                let active_x = if active_end_u16 == sung_u16 {
+                    sung_x
+                } else {
+                    measure_prefix(active_end_u16)
+                };
+                let focus_x = sung_x + (active_x - sung_x) * active_frac;
 
                 let scroll_x = if total_w > w {
                     let max_scroll = (total_w - w + font_px * 0.35).max(0.0);
-                    let fx = focus_x.unwrap_or(0.0);
-                    (fx - w * 0.38).clamp(0.0, max_scroll)
+                    (focus_x - w * 0.38).clamp(0.0, max_scroll)
                 } else {
                     0.0
                 };
@@ -2454,34 +2492,45 @@ mod win32_impl {
                     x - scroll_x
                 };
 
-                let mut clip_state: u32 = 0;
-                GdipSaveGraphics(gfx, &mut clip_state);
-                GdipSetClipRect(gfx, x, y, w, h, CombineModeReplace);
-                for (wide, word_x, adv, color) in spans {
-                    let draw_x = origin_x + word_x;
-                    if draw_x + adv + font_px < x || draw_x > x + w {
-                        continue;
+                let draw_rect = RectF {
+                    X: origin_x,
+                    Y: y,
+                    Width: total_w + font_px,
+                    Height: h,
+                };
+
+                let draw_clipped_band = |clip_l: f32, clip_r: f32, argb: u32| {
+                    let l = clip_l.max(x);
+                    let r = clip_r.min(x + w);
+                    if r <= l {
+                        return;
                     }
+                    let mut clip_state: u32 = 0;
+                    GdipSaveGraphics(gfx, &mut clip_state);
+                    GdipSetClipRect(gfx, l, y, r - l, h, CombineModeReplace);
                     let mut brush: *mut GpSolidFill = null_mut();
-                    GdipCreateSolidFill(color, &mut brush);
-                    let rect = RectF {
-                        X: draw_x,
-                        Y: y,
-                        Width: adv + font_px * 0.6,
-                        Height: h,
-                    };
+                    GdipCreateSolidFill(mul_alpha(argb, alpha), &mut brush);
                     GdipDrawString(
                         gfx,
-                        wide.as_ptr(),
-                        wide.len() as i32,
+                        full_wide.as_ptr(),
+                        full_wide.len() as i32,
                         font,
-                        &rect,
+                        &draw_rect,
                         fmt,
                         brush.cast(),
                     );
                     GdipDeleteBrush(brush.cast());
+                    GdipRestoreGraphics(gfx, clip_state);
+                };
+
+                // Upcoming (gray), active syllable/word (sky blue), sung (white).
+                draw_clipped_band(origin_x + active_x, x + w, 0xFF7D8DA1);
+                if active_x > sung_x {
+                    draw_clipped_band(origin_x + sung_x, origin_x + active_x, 0xFF38BDF8);
                 }
-                GdipRestoreGraphics(gfx, clip_state);
+                if sung_x > 0.0 {
+                    draw_clipped_band(x, origin_x + sung_x, 0xFFFFFFFF);
+                }
 
                 GdipDeleteStringFormat(fmt);
                 GdipDeleteFont(font);

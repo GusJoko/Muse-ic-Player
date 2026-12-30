@@ -19,6 +19,7 @@ const initial: PlaybackState = {
   durationMs: 0,
   volume: 1,
   shuffle: false,
+  smartShuffle: false,
   repeatMode: "off",
   queue: [],
   queueIndex: null,
@@ -50,7 +51,11 @@ export async function initPlayback(): Promise<void> {
     await Promise.all([
       onPlaybackStateChanged((state) => {
         playback.state = state;
-        if (state.status !== "error") playback.error = null;
+        // Clear stale errors only once a track actually loads and plays/pauses,
+        // never when a failed stream immediately resets the engine back to idle.
+        if (state.status === "playing" || state.status === "paused") {
+          playback.error = null;
+        }
       }),
       onPlaybackPosition(({ trackId, positionMs, durationMs }) => {
         // Ignore stale position events from a track that was just replaced.

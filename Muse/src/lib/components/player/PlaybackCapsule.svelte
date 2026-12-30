@@ -11,6 +11,7 @@
     seekPlayback,
     setRepeat,
     setShuffle,
+    setSmartShuffle,
     setVolume,
   } from "$lib/services/tauri/playback";
   import { favorites, toggleFavorite } from "$lib/stores/favorites.svelte";
@@ -83,8 +84,22 @@
 
   function handleShuffle(event: MouseEvent): void {
     event.stopPropagation();
-    void runPlaybackCommand(() => setShuffle(!current.shuffle));
+    if (!current.shuffle) {
+      void runPlaybackCommand(() => setShuffle(true));
+    } else if (!current.smartShuffle) {
+      void runPlaybackCommand(() => setSmartShuffle(true));
+    } else {
+      void runPlaybackCommand(() => setShuffle(false));
+    }
   }
+
+  const shuffleLabel = $derived(
+    current.smartShuffle
+      ? "Smart Shuffle on (adds taste-matched songs) — click to turn off"
+      : current.shuffle
+        ? "Shuffle on — click for Smart Shuffle"
+        : "Shuffle off — click to shuffle",
+  );
 
   function cycleRepeat(event: MouseEvent): void {
     event.stopPropagation();
@@ -156,13 +171,13 @@
       <div class="transport">
         <button
           type="button"
-          class={{ "icon-btn": true, "hide-compact": true, active: current.shuffle }}
-          aria-label="Shuffle"
+          class={{ "icon-btn": true, "hide-compact": true, active: current.shuffle, smart: current.smartShuffle }}
+          aria-label={shuffleLabel}
           aria-pressed={current.shuffle}
-          title={current.shuffle ? "Shuffle on" : "Shuffle off"}
+          title={shuffleLabel}
           onclick={handleShuffle}
         >
-          <Icon name="shuffle" size={14} />
+          <Icon name={current.smartShuffle ? "shuffle-smart" : "shuffle"} size={14} />
         </button>
 
         <button
@@ -576,6 +591,11 @@
 
   .icon-btn.active {
     color: var(--color-sky);
+  }
+
+  .icon-btn.smart {
+    color: var(--color-sky-strong);
+    background: rgba(56, 189, 248, 0.16);
   }
 
   .icon-btn.liked {

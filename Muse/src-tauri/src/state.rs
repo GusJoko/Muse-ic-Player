@@ -36,6 +36,9 @@ pub struct QueueItem {
     /// Validated provider artwork URL. `null` for local tracks.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub thumbnail_url: Option<String>,
+    /// True when injected into the queue by Smart Shuffle based on playlist taste.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub recommended: bool,
     /// Provider streaming URL (e.g. Navidrome/Jellyfin stream) — backend only.
     #[serde(skip)]
     pub stream_url: Option<String>,
@@ -58,6 +61,9 @@ pub struct PlaybackState {
     pub duration_ms: u64,
     pub volume: f32,
     pub shuffle: bool,
+    /// Spotify-style Smart Shuffle: weaves taste-matched recommendations into the active playlist queue.
+    #[serde(default)]
+    pub smart_shuffle: bool,
     pub repeat_mode: RepeatMode,
     /// Full upcoming playback order as set by `set_queue`/`play_track`.
     pub queue: Vec<QueueItem>,
@@ -84,6 +90,7 @@ impl Default for PlaybackState {
             duration_ms: 0,
             volume: 1.0,
             shuffle: false,
+            smart_shuffle: false,
             repeat_mode: RepeatMode::Off,
             queue: Vec::new(),
             queue_index: None,
@@ -130,6 +137,7 @@ mod tests {
                 "durationMs": 0,
                 "volume": 1.0,
                 "shuffle": false,
+                "smartShuffle": false,
                 "repeatMode": "off",
                 "queue": [],
                 "queueIndex": null
@@ -166,6 +174,7 @@ mod tests {
             provider_ref: None,
             album: None,
             thumbnail_url: None,
+            recommended: false,
         })
         .unwrap();
         assert_eq!(
@@ -188,6 +197,7 @@ mod tests {
             provider_ref: Some(("youtube-music".into(), "abc".into())),
             album: Some("Album".into()),
             thumbnail_url: Some("https://i.ytimg.com/vi/abc/hqdefault.jpg".into()),
+            recommended: false,
         })
         .unwrap();
         assert_eq!(

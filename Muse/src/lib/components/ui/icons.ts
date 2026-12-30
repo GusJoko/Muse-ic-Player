@@ -18,6 +18,10 @@ export const iconPaths = {
   next: '<path d="M17 5v14" /><path d="M6 5v14l10-7z" />',
   shuffle:
     '<path d="M4 6h3.5l9 12H20" /><path d="M4 18h3.5l9-12H20" /><path d="M16.5 3.5 20 6l-3.5 2.5M16.5 15.5 20 18l-3.5 2.5" />',
+  "shuffle-smart":
+    '<path d="M3.5 7h3.2l8.3 11H19" /><path d="M3.5 18h3.2l8.3-11H19" /><path d="M16 4.5 19 7l-3 2.5M16 15.5 19 18l-3 2.5" /><path d="M20.5 1.8l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z" fill="currentColor" stroke="none" />',
+  sparkles:
+    '<path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8-4.8-1.7 4.8-1.7z" fill="currentColor" stroke="none" /><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor" stroke="none" />',
   repeat:
     '<path d="M17 3l3 3-3 3" /><path d="M20 6H7a4 4 0 0 0-4 4v1" /><path d="M7 21l-3-3 3-3" /><path d="M4 18h13a4 4 0 0 0 4-4v-1" />',
   "repeat-one":

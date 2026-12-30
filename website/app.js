@@ -105,7 +105,7 @@
         "Show your current song on Discord automatically. Zero ads, zero tracking, and your data never leaves your PC.",
       "closing.title": "Ready for your Windows PC.",
       "closing.body":
-        "Muse v0.1.3 is completely free and open source. Visit the GitHub repo, leave a star if you like it, and grab the one-click Windows installer from Releases.",
+        "Muse v0.1.4 is completely free and open source. Visit the GitHub repo, leave a star if you like it, and grab the one-click Windows installer from Releases.",
       "closing.ctaPrimary": "Star & Get on GitHub",
       "closing.ctaSecondary": "View Releases",
       "footer.repo": "Repository",
@@ -207,7 +207,7 @@
         "Tampilkan lagu yang sedang diputar di status Discord secara otomatis. Tanpa iklan, tanpa pelacakan, dan data tetap di PC-mu.",
       "closing.title": "Siap dipasang di PC Windows kamu.",
       "closing.body":
-        "Muse v0.1.3 sepenuhnya gratis dan open source. Kunjungi halaman GitHub-nya, kasih star kalau kamu suka, lalu unduh installer Windows sekali klik dari halaman Rilis.",
+        "Muse v0.1.4 sepenuhnya gratis dan open source. Kunjungi halaman GitHub-nya, kasih star kalau kamu suka, lalu unduh installer Windows sekali klik dari halaman Rilis.",
       "closing.ctaPrimary": "Star & Ambil di GitHub",
       "closing.ctaSecondary": "Lihat Rilis",
       "footer.repo": "Repositori",

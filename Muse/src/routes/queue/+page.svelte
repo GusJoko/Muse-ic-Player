@@ -118,8 +118,11 @@
     {#if activeItem}
       <section class="now-card" aria-label="Now playing">
         <span class="now-cover" aria-hidden="true">
-          <Icon name="music" size={22} />
-          {#if activeTrack}<TrackArtwork track={activeTrack} />{/if}
+          {#if activeTrack || activeItem.thumbnailUrl}
+            <TrackArtwork track={activeTrack} thumbnailUrl={activeItem.thumbnailUrl} />
+          {:else}
+            <Icon name="music" size={22} />
+          {/if}
         </span>
         <div class="now-meta">
           <span class="now-status">
@@ -185,11 +188,22 @@
                 {/if}
               </span>
               <span class="cover" aria-hidden="true">
-                <Icon name="music" size={15} />
-                {#if meta}<TrackArtwork track={meta} />{/if}
+                {#if meta || item.thumbnailUrl}
+                  <TrackArtwork track={meta} thumbnailUrl={item.thumbnailUrl} />
+                {:else}
+                  <Icon name="music" size={15} />
+                {/if}
               </span>
               <span class="text">
-                <span class="name">{item.title}</span>
+                <span class="name-line">
+                  <span class="name">{item.title}</span>
+                  {#if item.recommended}
+                    <span class="smart-tag" title="Added by Smart Shuffle">
+                      <Icon name="sparkles" size={10} />
+                      <span>Smart</span>
+                    </span>
+                  {/if}
+                </span>
                 <span class="sub">{item.artist ?? "Unknown artist"}</span>
               </span>
               <span class="duration">{formatDuration(item.durationMs)}</span>
@@ -255,6 +269,27 @@
     gap: var(--space-2);
     flex-wrap: wrap;
     justify-content: center;
+  }
+
+  .name-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .smart-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.2);
+    color: var(--color-sky);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.4;
   }
 
   .button,

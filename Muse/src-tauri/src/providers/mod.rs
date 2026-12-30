@@ -104,16 +104,20 @@ fn resolve(db: &Database, provider: &str) -> Result<ResolvedConfig, AppError> {
         ..
     }) = db.provider_config(provider)?
     else {
-        return Err(AppError::new(
-            ErrorCode::ProviderNotConfigured,
-            "This provider is not set up yet",
-        ));
+        let msg = if provider == "youtube-music" {
+            "YouTube Music is turned off. Enable it in Settings → Streaming to play online tracks."
+        } else {
+            "This provider is not set up yet"
+        };
+        return Err(AppError::new(ErrorCode::ProviderNotConfigured, msg));
     };
     if !enabled {
-        return Err(AppError::new(
-            ErrorCode::ProviderNotConfigured,
-            "This provider is turned off",
-        ));
+        let msg = if provider == "youtube-music" {
+            "YouTube Music is turned off. Enable it in Settings → Streaming to play online tracks."
+        } else {
+            "This provider is turned off"
+        };
+        return Err(AppError::new(ErrorCode::ProviderNotConfigured, msg));
     }
     if provider == "youtube-music" {
         return Ok(ResolvedConfig {
@@ -134,6 +138,12 @@ fn resolve(db: &Database, provider: &str) -> Result<ResolvedConfig, AppError> {
         username,
         secret,
     })
+}
+
+/// Validates that `provider` exists and is currently enabled in Settings.
+pub fn ensure_enabled(db: &Database, provider: &str) -> Result<(), AppError> {
+    resolve(db, provider)?;
+    Ok(())
 }
 
 /// The provider's catalogue row, or `None` when the id is unknown.

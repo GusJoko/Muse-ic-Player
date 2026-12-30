@@ -11,8 +11,10 @@ import {
   renamePlaylist,
   reorderPlaylistTracks,
 } from "$lib/services/tauri/playlists";
+import { providerAddToPlaylist } from "$lib/services/tauri/providers";
 import { toAppError, type AppError } from "$lib/types/errors";
 import type { Playlist, PlaylistDetail } from "$lib/types/library";
+import type { ProviderTrack } from "$lib/types/providers";
 
 export const playlists = $state<{
   items: Playlist[];
@@ -110,6 +112,23 @@ export async function addTrackToPlaylistStore(playlistId: number, trackId: numbe
     await refreshPlaylists();
   } catch (error) {
     playlists.error = toAppError(error);
+  }
+}
+
+export async function addProviderTrackToPlaylistStore(
+  playlistId: number,
+  provider: string,
+  track: ProviderTrack,
+): Promise<boolean> {
+  playlists.error = null;
+  try {
+    await providerAddToPlaylist(playlistId, provider, track);
+    if (playlists.detail?.playlist.id === playlistId) await openPlaylist(playlistId);
+    await refreshPlaylists();
+    return true;
+  } catch (error) {
+    playlists.error = toAppError(error);
+    return false;
   }
 }
 

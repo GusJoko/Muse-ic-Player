@@ -34,8 +34,8 @@
   const hasSubLines = $derived(
     lyricsSettings.assistMode !== "off" && lyrics.assistLines.some((s) => s.trim().length > 0),
   );
-  /** Slot height per line (px) — expands slightly when romanization/translation sub-lines are shown. */
-  const SLOT = $derived(hasSubLines ? 80 : 60);
+  /** Slot height per line (px) — expands when romanization/translation sub-lines are shown. */
+  const SLOT = $derived(hasSubLines ? 92 : 60);
   /** Lines rendered around the active one: 3 above + active + 4 below. */
   const BEFORE = 3;
   const AFTER = 4;
@@ -857,16 +857,23 @@
   .sub-line {
     display: block;
     max-width: 100%;
-    margin-top: 3px;
-    font-size: 0.54em;
+    margin-top: 5px;
+    font-size: 0.56em;
     font-weight: 500;
-    line-height: 1.25;
+    line-height: 1.35;
     letter-spacing: 0;
-    color: rgba(186, 230, 255, 0.8);
+    color: rgba(186, 230, 255, 0.84);
     text-shadow: none;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .karaoke .sub-line {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .line.active .sub-line {

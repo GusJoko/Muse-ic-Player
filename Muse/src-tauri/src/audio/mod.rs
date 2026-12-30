@@ -67,6 +67,11 @@ pub enum AudioCommand {
         seed_track_id: Option<i64>,
         items: Vec<QueueItem>,
     },
+    /// Interleaves playlist-taste Smart Shuffle recommendations into the live queue.
+    InjectSmartTracks {
+        generation: u64,
+        items: Vec<QueueItem>,
+    },
     /// Delivers a lazily resolved stream URL (plus optional audio spec metadata)
     /// back to the audio thread; stale generations are ignored so rapid skips/stops stay race-safe.
     StreamResolved {
@@ -77,6 +82,9 @@ pub enum AudioCommand {
         result: Result<ResolvedAudioStream, AppError>,
     },
     SetShuffle(bool),
+    /// Toggles Spotify-style Smart Shuffle (enables shuffle + weaves playlist-taste recommendations;
+    /// turning it off removes unplayed recommended tracks from the queue).
+    SetSmartShuffle(bool),
     SetRepeat(RepeatMode),
     /// Toggles ReplayGain / loudness normalization live for both local and streaming tracks.
     SetNormalization(bool),
@@ -110,6 +118,11 @@ pub enum AudioEvent {
 /// audio thread never blocks on network I/O (provider failure never breaks playback).
 pub type SimilarResolver = Arc<dyn Fn(&QueueItem, Sender<AudioCommand>) + Send + Sync>;
 
+/// Resolves playlist-taste Smart Shuffle recommendations asynchronously from the
+/// active playlist's tracks (`Vec<QueueItem>`, `active_index`, `generation`).
+pub type SmartShuffleResolver =
+    Arc<dyn Fn(Vec<QueueItem>, usize, u64, Sender<AudioCommand>) + Send + Sync>;
+
 /// Transient resolved stream URL plus optional audio spec hints from provider metadata.
 #[derive(Debug, Clone)]
 pub struct ResolvedAudioStream {
@@ -137,6 +150,7 @@ impl AudioEngine {
         emit: impl Fn(AudioEvent) + Send + 'static,
         persist: Option<PersistSender>,
         similar: Option<SimilarResolver>,
+        smart_shuffle: Option<SmartShuffleResolver>,
         stream_resolver: Option<StreamResolver>,
     ) -> Result<Self, AppError> {
         let (tx, rx) = mpsc::channel();
@@ -154,6 +168,7 @@ impl AudioEngine {
                     emit,
                     persist,
                     similar,
+                    smart_shuffle,
                     stream_resolver,
                 )
             })
@@ -953,6 +968,105 @@ fn apply_similar_items(
     }
 }
 
+/// Weaves Smart Shuffle recommendations every ~3rd slot after the currently playing track,
+/// skipping duplicates by track ID or semantic `(title, artist)` key.
+fn interleave_smart_tracks(state: &mut PlaybackState, items: Vec<QueueItem>) -> bool {
+    if items.is_empty() || state.queue.is_empty() {
+        return false;
+    }
+    let mut existing_ids: std::collections::HashSet<i64> =
+        state.queue.iter().map(|q| q.id).collect();
+    let mut existing_semantic: std::collections::HashSet<String> = state
+        .queue
+        .iter()
+        .map(|q| crate::ranking::normalize_semantic_key(&q.title, q.artist.as_deref()))
+        .filter(|k| !k.is_empty())
+        .collect();
+
+    let mut fresh: Vec<QueueItem> = Vec::with_capacity(items.len());
+    for mut item in items {
+        if !existing_ids.insert(item.id) {
+            continue;
+        }
+        let sem = crate::ranking::normalize_semantic_key(&item.title, item.artist.as_deref());
+        if !sem.is_empty() && !existing_semantic.insert(sem) {
+            continue;
+        }
+        item.recommended = true;
+        fresh.push(item);
+    }
+    if fresh.is_empty() {
+        return false;
+    }
+
+    let anchor = state.queue_index.unwrap_or(0);
+    // Insert at anchor + 2, anchor + 5, anchor + 8, ... (clamped to queue.len()).
+    let mut offset = 2usize;
+    for item in fresh {
+        let pos = (anchor + offset).min(state.queue.len());
+        state.queue.insert(pos, item);
+        offset += 3;
+    }
+    true
+}
+
+/// Removes all unplayed Smart Shuffle (`recommended == true`) entries from the queue
+/// while keeping `queue_index` locked onto the currently active track.
+fn strip_recommended_tracks(state: &mut PlaybackState) -> bool {
+    if !state.queue.iter().any(|q| q.recommended) {
+        return false;
+    }
+    let before_len = state.queue.len();
+    let cur = state.queue_index;
+    let mut new_index: Option<usize> = None;
+    let mut kept: Vec<QueueItem> = Vec::with_capacity(before_len);
+    for (idx, item) in state.queue.drain(..).enumerate() {
+        if Some(idx) == cur {
+            new_index = Some(kept.len());
+            kept.push(item);
+        } else if !item.recommended {
+            kept.push(item);
+        }
+    }
+    let changed = kept.len() != before_len;
+    state.queue = kept;
+    state.queue_index = new_index;
+    changed
+}
+
+fn trigger_smart_shuffle(
+    state: &PlaybackState,
+    resolver: &Option<SmartShuffleResolver>,
+    generation: u64,
+    worker_tx: &Sender<AudioCommand>,
+) {
+    let Some(resolve) = resolver.as_ref() else {
+        return;
+    };
+    if state.queue.is_empty() {
+        return;
+    }
+    // Base taste on the user's real playlist items so recommendations stay faithful
+    // to the playlist's vibe rather than drifting on previous suggestions.
+    let active_id = state
+        .queue_index
+        .and_then(|i| state.queue.get(i))
+        .map(|q| q.id);
+    let seeds: Vec<QueueItem> = state
+        .queue
+        .iter()
+        .filter(|q| !q.recommended || Some(q.id) == active_id)
+        .cloned()
+        .collect();
+    if seeds.is_empty() {
+        return;
+    }
+    let active_pos = active_id
+        .and_then(|id| seeds.iter().position(|q| q.id == id))
+        .unwrap_or(0);
+    resolve(seeds, active_pos, generation, worker_tx.clone());
+}
+
 /// Moves a queue entry from `from` to `to`, keeping `queue_index` on the same entry.
 fn move_queue_entry(state: &mut PlaybackState, from: usize, to: usize) -> bool {
     let len = state.queue.len();
@@ -1047,6 +1161,7 @@ struct AudioConfig {
     output_device: Option<String>,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn audio_thread(
     rx: Receiver<AudioCommand>,
     worker_tx: Sender<AudioCommand>,
@@ -1054,6 +1169,7 @@ fn audio_thread(
     emit: impl Fn(AudioEvent),
     persist: Option<PersistSender>,
     similar: Option<SimilarResolver>,
+    smart_shuffle_resolver: Option<SmartShuffleResolver>,
     stream_resolver: Option<StreamResolver>,
 ) {
     let mut state = PlaybackState::default();
@@ -1069,6 +1185,7 @@ fn audio_thread(
     let mut play_next_pending: usize = 0;
     let mut recent_ids: VecDeque<i64> = VecDeque::new();
     let mut load_generation: u64 = 0;
+    let mut smart_generation: u64 = 0;
     let mut consecutive_stream_failures: usize = 0;
     let mut rng_state: u64 = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -1147,6 +1264,7 @@ fn audio_thread(
                             play_next_pending = 0;
                             recent_ids.clear();
                             consecutive_stream_failures = 0;
+                            smart_generation = smart_generation.wrapping_add(1);
                             if !state.queue.is_empty() {
                                 start_from_any(
                                     Some(start.min(state.queue.len() - 1)),
@@ -1160,6 +1278,14 @@ fn audio_thread(
                                     &mut load_generation,
                                 );
                                 record_recent(&mut recent_ids, state.track_id, state.queue.len());
+                                if state.smart_shuffle {
+                                    trigger_smart_shuffle(
+                                        &state,
+                                        &smart_shuffle_resolver,
+                                        smart_generation,
+                                        &worker_tx,
+                                    );
+                                }
                             } else {
                                 load_generation = load_generation.wrapping_add(1);
                                 reset_to_idle_pub(&mut state, &emit, &publish);
@@ -1328,6 +1454,11 @@ fn audio_thread(
                         }
                         AudioCommand::SetShuffle(shuffle) => {
                             state.shuffle = shuffle;
+                            if !shuffle && state.smart_shuffle {
+                                state.smart_shuffle = false;
+                                smart_generation = smart_generation.wrapping_add(1);
+                                strip_recommended_tracks(&mut state);
+                            }
                             publish(&state, &emit);
                             if shuffle
                                 && state.queue.len() <= 2
@@ -1336,6 +1467,24 @@ fn audio_thread(
                                 && let Some(item) = state.queue.get(idx).cloned()
                             {
                                 resolve(&item, worker_tx.clone());
+                            }
+                        }
+                        AudioCommand::SetSmartShuffle(enabled) => {
+                            smart_generation = smart_generation.wrapping_add(1);
+                            if enabled {
+                                state.shuffle = true;
+                                state.smart_shuffle = true;
+                                publish(&state, &emit);
+                                trigger_smart_shuffle(
+                                    &state,
+                                    &smart_shuffle_resolver,
+                                    smart_generation,
+                                    &worker_tx,
+                                );
+                            } else {
+                                state.smart_shuffle = false;
+                                strip_recommended_tracks(&mut state);
+                                publish(&state, &emit);
                             }
                         }
                         AudioCommand::SetRepeat(mode) => {
@@ -1547,6 +1696,14 @@ fn audio_thread(
                                 record_recent(&mut recent_ids, state.track_id, state.queue.len());
                                 last_position_emit = Some(Instant::now());
                             } else if changed {
+                                publish(&state, &emit);
+                            }
+                        }
+                        AudioCommand::InjectSmartTracks { generation, items } => {
+                            if state.smart_shuffle
+                                && generation == smart_generation
+                                && interleave_smart_tracks(&mut state, items)
+                            {
                                 publish(&state, &emit);
                             }
                         }
@@ -2469,6 +2626,7 @@ mod tests {
                 provider_ref: None,
                 album: None,
                 thumbnail_url: None,
+                recommended: false,
             })
             .collect()
     }
@@ -2558,6 +2716,7 @@ mod tests {
             provider_ref: Some(("youtube-music".into(), format!("v{id}"))),
             album: None,
             thumbnail_url: None,
+            recommended: false,
         };
         let s = PlaybackState {
             queue: vec![
@@ -2679,6 +2838,7 @@ mod tests {
             provider_ref: None,
             album: None,
             thumbnail_url: None,
+            recommended: false,
         };
 
         // Empty queue reports was_empty = true and inserts at 0.
@@ -2701,6 +2861,40 @@ mod tests {
         assert!(!insert_queue_entry(&mut s, make_item(88), None));
         assert_eq!(ids(&s), vec![0, 77, 1, 42, 2, 88]);
         assert_eq!(s.queue_index, Some(2));
+    }
+
+    #[test]
+    fn smart_shuffle_interleaves_and_strips_recommended_cleanly() {
+        let mut s = state(5, Some(1), RepeatMode::Off, true);
+        s.smart_shuffle = true;
+        let rec = |id: i64| QueueItem {
+            id,
+            title: format!("Smart {id}"),
+            artist: Some("Rec Artist".into()),
+            duration_ms: Some(180_000),
+            path: String::new(),
+            stream_url: None,
+            provider_ref: None,
+            album: None,
+            thumbnail_url: None,
+            recommended: true,
+        };
+        // Duplicate id 2 should be ignored; fresh 101 & 102 woven at anchor+2 (3) and anchor+5 (6).
+        assert!(interleave_smart_tracks(
+            &mut s,
+            vec![rec(2), rec(101), rec(102)]
+        ));
+        let ids: Vec<i64> = s.queue.iter().map(|q| q.id).collect();
+        assert_eq!(ids, vec![0, 1, 2, 101, 3, 4, 102]);
+        assert!(s.queue[3].recommended);
+        assert!(s.queue[6].recommended);
+        assert_eq!(s.queue_index, Some(1));
+
+        // Stripping removes unplayed recommended tracks while preserving active index.
+        assert!(strip_recommended_tracks(&mut s));
+        let after_ids: Vec<i64> = s.queue.iter().map(|q| q.id).collect();
+        assert_eq!(after_ids, vec![0, 1, 2, 3, 4]);
+        assert_eq!(s.queue_index, Some(1));
     }
 
     /// Validates the Symphonia decoder path without touching an output device:
@@ -2735,6 +2929,7 @@ mod tests {
             None,
             None,
             None,
+            None,
         )
         .unwrap();
 
@@ -2751,6 +2946,7 @@ mod tests {
                 provider_ref: None,
                 album: None,
                 thumbnail_url: None,
+                recommended: false,
             }))
             .unwrap();
 

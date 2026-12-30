@@ -56,6 +56,10 @@ export function setShuffle(shuffle: boolean): Promise<void> {
   return invoke<void>("set_shuffle", { shuffle });
 }
 
+export function setSmartShuffle(enabled: boolean): Promise<void> {
+  return invoke<void>("set_smart_shuffle", { enabled });
+}
+
 export function setRepeat(mode: RepeatMode): Promise<void> {
   return invoke<void>("set_repeat", { mode });
 }

@@ -72,8 +72,8 @@
   }
 </script>
 
-<aside class={{ "side-panel": true, "lyrics-panel": panel === "lyrics", "has-ambient": open && panel === "lyrics" && !!ambientUrl, open }} aria-label={panel === "queue" ? "Queue" : "Lyrics"}>
-  {#if open && panel === "lyrics" && ambientUrl}
+<aside class={{ "side-panel": true, "lyrics-panel": panel === "lyrics", "has-ambient": open && !!ambientUrl, open }} aria-label={panel === "queue" ? "Queue" : "Lyrics"}>
+  {#if open && ambientUrl}
     <div class="ambient-wrap" aria-hidden="true">
       {#key current.trackId}
         <img
@@ -165,15 +165,26 @@
     {:else}
       <ol class="queue-list">
         {#each queueRows as row (`${row.item.id}-${row.index}`)}
-          <li class={{ current: row.index === activeIndex }}>
+          <li class={{ current: row.index === activeIndex, smart: Boolean(row.item.recommended) }}>
             <button type="button" class="queue-item" onclick={() => void runPlaybackCommand(() => jumpToQueue(row.index))}>
               <span class="index">{row.index === activeIndex ? "•" : row.index + 1}</span>
               <span class="cover">
-                <Icon name="music" size={14} />
-                {#if row.meta}<TrackArtwork track={row.meta} />{/if}
+                {#if row.meta || row.item.thumbnailUrl}
+                  <TrackArtwork track={row.meta} thumbnailUrl={row.item.thumbnailUrl} />
+                {:else}
+                  <Icon name="music" size={14} />
+                {/if}
               </span>
               <span class="copy">
-                <strong>{row.item.title}</strong>
+                <span class="title-line">
+                  <strong>{row.item.title}</strong>
+                  {#if row.item.recommended}
+                    <span class="smart-tag" title="Added by Smart Shuffle">
+                      <Icon name="sparkles" size={10} />
+                      <span>Smart</span>
+                    </span>
+                  {/if}
+                </span>
                 <small>{row.item.artist ?? "Unknown artist"}</small>
               </span>
               <span class="duration">{formatTime(row.item.durationMs ?? 0)}</span>
@@ -307,6 +318,34 @@
   li.current {
     background: rgba(190, 222, 255, 0.16);
     border-color: rgba(142, 208, 255, 0.28);
+  }
+  li.smart:not(.current) {
+    background: rgba(56, 189, 248, 0.08);
+    border-color: rgba(125, 211, 252, 0.16);
+  }
+  .title-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .title-line strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .smart-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.2);
+    color: var(--color-sky);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.4;
   }
   .queue-item {
     -webkit-appearance: none;

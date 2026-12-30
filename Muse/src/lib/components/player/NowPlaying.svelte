@@ -30,6 +30,7 @@
     seekPlayback,
     setRepeat,
     setShuffle,
+    setSmartShuffle,
     setVolume,
   } from "$lib/services/tauri/playback";
   import { artworkUrl } from "$lib/stores/artwork.svelte";
@@ -581,13 +582,29 @@
             <div class="transport-row">
               <button
                 type="button"
-                class={{ "ctrl-btn": true, active: current.shuffle }}
-                aria-label="Shuffle"
+                class={{ "ctrl-btn": true, active: current.shuffle, smart: current.smartShuffle }}
+                aria-label={current.smartShuffle
+                  ? "Smart Shuffle on"
+                  : current.shuffle
+                    ? "Shuffle on"
+                    : "Shuffle off"}
                 aria-pressed={current.shuffle}
-                title={current.shuffle ? "Shuffle on" : "Shuffle off"}
-                onclick={() => void runPlaybackCommand(() => setShuffle(!current.shuffle))}
+                title={current.smartShuffle
+                  ? "Smart Shuffle on (adds taste-matched songs) — click to turn off"
+                  : current.shuffle
+                    ? "Shuffle on — click for Smart Shuffle"
+                    : "Shuffle off — click to shuffle"}
+                onclick={() => {
+                  if (!current.shuffle) {
+                    void runPlaybackCommand(() => setShuffle(true));
+                  } else if (!current.smartShuffle) {
+                    void runPlaybackCommand(() => setSmartShuffle(true));
+                  } else {
+                    void runPlaybackCommand(() => setShuffle(false));
+                  }
+                }}
               >
-                <Icon name="shuffle" size={17} />
+                <Icon name={current.smartShuffle ? "shuffle-smart" : "shuffle"} size={17} />
               </button>
 
               <button
@@ -1070,7 +1087,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 20px 28px 22px;
+    padding: clamp(12px, 2vh, 20px) 28px clamp(12px, 2.2vh, 22px);
   }
 
   .topbar {
@@ -1112,21 +1129,25 @@
   }
 
   .stage-grid {
+    position: relative;
+    z-index: 1;
     flex: 1;
     min-height: 0;
+    max-height: 100%;
     display: grid;
     grid-template-columns: minmax(0, 424px);
     justify-content: center;
     align-items: center;
-    gap: clamp(28px, 4.5vw, 60px);
+    gap: clamp(24px, 4.5vw, 60px);
     max-width: 1180px;
     width: 100%;
     margin: 0 auto;
-    padding: 12px 0;
+    padding: clamp(6px, 1.2vh, 12px) 0;
+    overflow: hidden;
   }
 
   .stage-grid.split {
-    grid-template-columns: minmax(320px, 404px) minmax(0, 1fr);
+    grid-template-columns: minmax(280px, 404px) minmax(0, 1fr);
     justify-content: stretch;
   }
 
@@ -1135,10 +1156,11 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 24px;
-    border-radius: 32px;
+    gap: clamp(10px, 1.8vh, 16px);
+    padding: clamp(14px, 2.2vh, 24px);
+    border-radius: clamp(22px, 3vh, 32px);
     min-width: 0;
+    max-height: 100%;
   }
 
   .player-card::before {
@@ -1164,7 +1186,8 @@
 
   .artwork-hero {
     aspect-ratio: 1 / 1;
-    width: 100%;
+    width: min(100%, clamp(160px, calc(100vh - 390px), 356px));
+    margin-inline: auto;
     border-radius: 20px;
     overflow: hidden;
     background: rgba(190, 222, 255, 0.1);
@@ -1367,6 +1390,11 @@
 
   .ctrl-btn.active {
     color: var(--color-sky);
+  }
+
+  .ctrl-btn.smart {
+    color: var(--color-sky-strong);
+    background: rgba(56, 189, 248, 0.16);
   }
 
   .ctrl-btn.active::after {
@@ -1600,12 +1628,14 @@
 
   /* Bottom corner docks */
   .bottom-docks {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
     flex-shrink: 0;
-    padding-top: 6px;
+    padding-top: 8px;
   }
 
   .dock {

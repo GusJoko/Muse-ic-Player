@@ -123,6 +123,7 @@ fn queue_item(track: Track) -> QueueItem {
         album: track.album,
         path: track.path,
         thumbnail_url: None,
+        recommended: false,
     }
 }
 
@@ -144,6 +145,7 @@ fn lazy_saved_stream(saved: crate::database::SavedStreamTrack) -> QueueItem {
         album: saved.album,
         path: String::new(),
         thumbnail_url: artwork,
+        recommended: false,
     }
 }
 
@@ -162,6 +164,7 @@ pub fn lazy_provider_item(provider: &str, track: &providers::model::ProviderTrac
             .thumbnail_url
             .as_deref()
             .and_then(providers::validate_artwork_url),
+        recommended: false,
     }
 }
 
@@ -702,6 +705,11 @@ pub fn previous_track(engine: State<'_, AudioEngine>) -> Result<(), AppError> {
 #[tauri::command]
 pub fn set_shuffle(shuffle: bool, engine: State<'_, AudioEngine>) -> Result<(), AppError> {
     engine.send(AudioCommand::SetShuffle(shuffle))
+}
+
+#[tauri::command]
+pub fn set_smart_shuffle(enabled: bool, engine: State<'_, AudioEngine>) -> Result<(), AppError> {
+    engine.send(AudioCommand::SetSmartShuffle(enabled))
 }
 
 #[tauri::command]
@@ -1376,8 +1384,9 @@ pub async fn provider_play(
             "Track title is required",
         ));
     }
-    // Validate provider config before handing off to lazy stream resolver.
-    let _ = &db;
+    // Validate that the provider is enabled in Settings before queuing so
+    // users get immediate, clear feedback instead of a silent background failure.
+    providers::ensure_enabled(&db, &provider)?;
     let artwork = thumbnail_url
         .as_deref()
         .and_then(providers::validate_artwork_url);
@@ -1391,6 +1400,7 @@ pub async fn provider_play(
         album,
         path: String::new(),
         thumbnail_url: artwork,
+        recommended: false,
     }))
 }
 
@@ -1428,7 +1438,7 @@ pub async fn provider_queue_add(
             "Track title is required",
         ));
     }
-    let _ = &db;
+    providers::ensure_enabled(&db, &provider)?;
     let artwork = thumbnail_url
         .as_deref()
         .and_then(providers::validate_artwork_url);
@@ -1443,6 +1453,7 @@ pub async fn provider_queue_add(
             album,
             path: String::new(),
             thumbnail_url: artwork,
+            recommended: false,
         },
         index: None,
         play_next,
@@ -1487,7 +1498,7 @@ pub async fn provider_play_collection(
     tracks: Vec<ProviderTrack>,
     start_index: Option<usize>,
     shuffle: Option<bool>,
-    _db: State<'_, Arc<Database>>,
+    db: State<'_, Arc<Database>>,
     engine: State<'_, AudioEngine>,
 ) -> Result<(), AppError> {
     if tracks.is_empty() {
@@ -1508,6 +1519,7 @@ pub async fn provider_play_collection(
             "This provider cannot play audio in Muse",
         ));
     }
+    providers::ensure_enabled(&db, &provider)?;
     let idx = start_index.unwrap_or(0).min(tracks.len() - 1);
     if let Some(shuf) = shuffle {
         let _ = engine.send(AudioCommand::SetShuffle(shuf));

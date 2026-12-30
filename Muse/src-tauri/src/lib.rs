@@ -152,6 +152,7 @@ pub fn run() {
             // don't race against persistence/audio startup.
             app.manage(Arc::clone(&database));
             let similar_db = Arc::clone(&database);
+            let smart_db = Arc::clone(&database);
             let stream_db = Arc::clone(&database);
             // Hydrate in-memory Like/Completed/Skip affinities from SQLite on boot.
             if let Ok((by_id, by_key)) = database.load_affinities() {
@@ -544,6 +545,7 @@ pub fn run() {
                                             provider_ref: None,
                                             album: t.album,
                                             thumbnail_url: t.thumbnail_url,
+                                            recommended: false,
                                         },
                                     ))
                                 })
@@ -622,6 +624,210 @@ pub fn run() {
                         }
                     });
                 }) as crate::audio::SimilarResolver),
+                // Playlist-taste Smart Shuffle resolver (Spotify-style):
+                // Samples up to 4 diverse artists/tracks across the active playlist,
+                // blends local + streaming radio recommendations with Like/Skip affinities,
+                // deduplicates against the full playlist, and interleaves up to 6 fresh picks.
+                Some(Arc::new(
+                    move |playlist_items: Vec<crate::state::QueueItem>,
+                          active_index: usize,
+                          generation: u64,
+                          tx: std::sync::mpsc::Sender<crate::audio::AudioCommand>| {
+                        let db = Arc::clone(&smart_db);
+                        std::thread::spawn(move || {
+                            if playlist_items.is_empty() {
+                                return;
+                            }
+                            let mut exclude_keys = std::collections::HashSet::new();
+                            let mut artist_counts: std::collections::HashMap<String, usize> =
+                                std::collections::HashMap::new();
+                            for it in &playlist_items {
+                                let k = ranking::normalize_semantic_key(
+                                    &it.title,
+                                    it.artist.as_deref(),
+                                );
+                                if !k.is_empty() {
+                                    exclude_keys.insert(k);
+                                }
+                                let a = ranking::normalize_artist(it.artist.as_deref());
+                                if !a.is_empty() {
+                                    *artist_counts.entry(a).or_insert(0) += 1;
+                                }
+                            }
+
+                            let affinities = ranking::global_affinities();
+                            let active = playlist_items
+                                .get(active_index.min(playlist_items.len() - 1))
+                                .cloned()
+                                .unwrap_or_else(|| playlist_items[0].clone());
+
+                            let mut chosen_seeds: Vec<(crate::state::QueueItem, f32)> =
+                                vec![(active.clone(), 1.0)];
+                            let mut used_artists = std::collections::HashSet::new();
+                            let active_artist =
+                                ranking::normalize_artist(active.artist.as_deref());
+                            if !active_artist.is_empty() {
+                                used_artists.insert(active_artist.clone());
+                            }
+
+                            // Rank remaining playlist tracks by artist frequency in the playlist + personal affinity.
+                            let mut ranked: Vec<(i32, &crate::state::QueueItem)> = playlist_items
+                                .iter()
+                                .filter(|it| it.id != active.id)
+                                .map(|it| {
+                                    let a = ranking::normalize_artist(it.artist.as_deref());
+                                    let freq = artist_counts.get(&a).copied().unwrap_or(1) as i32;
+                                    let aff = affinities.score_delta(
+                                        it.id,
+                                        &it.title,
+                                        it.artist.as_deref(),
+                                    );
+                                    (freq * 12 + aff, it)
+                                })
+                                .collect();
+                            ranked.sort_by_key(|a| std::cmp::Reverse(a.0));
+
+                            let weights = [0.85f32, 0.70, 0.55];
+                            for (_, cand) in &ranked {
+                                if chosen_seeds.len() >= 4 {
+                                    break;
+                                }
+                                let a = ranking::normalize_artist(cand.artist.as_deref());
+                                if !a.is_empty() && !used_artists.insert(a) {
+                                    continue;
+                                }
+                                let w = weights[chosen_seeds.len() - 1];
+                                chosen_seeds.push(((*cand).clone(), w));
+                            }
+                            if chosen_seeds.len() < 3 {
+                                for (_, cand) in &ranked {
+                                    if chosen_seeds.len() >= 3 {
+                                        break;
+                                    }
+                                    if chosen_seeds.iter().any(|(s, _)| s.id == cand.id) {
+                                        continue;
+                                    }
+                                    let w = weights[chosen_seeds.len() - 1];
+                                    chosen_seeds.push(((*cand).clone(), w));
+                                }
+                            }
+
+                            let mut pools: Vec<ranking::RecommendationPool<crate::state::QueueItem>> =
+                                Vec::new();
+
+                            // 1) Local library taste pool matching top artists from the playlist.
+                            if let Ok(page) = db.list_tracks_sorted(
+                                None,
+                                crate::database::TrackSort::Title,
+                                300,
+                                0,
+                            ) {
+                                let mut scored: Vec<(i32, crate::state::QueueItem)> = page
+                                    .tracks
+                                    .into_iter()
+                                    .filter(|t| t.available)
+                                    .filter(|t| {
+                                        let k = ranking::normalize_semantic_key(
+                                            &t.title,
+                                            t.artist.as_deref(),
+                                        );
+                                        !exclude_keys.contains(&k)
+                                    })
+                                    .filter_map(|t| {
+                                        let a = ranking::normalize_artist(t.artist.as_deref());
+                                        let freq =
+                                            artist_counts.get(&a).copied().unwrap_or(0) as i32;
+                                        if freq == 0 {
+                                            return None;
+                                        }
+                                        let aff = affinities.score_delta(
+                                            t.id,
+                                            &t.title,
+                                            t.artist.as_deref(),
+                                        );
+                                        Some((
+                                            freq * 20 + aff,
+                                            crate::state::QueueItem {
+                                                id: t.id,
+                                                title: t.title,
+                                                artist: t.artist,
+                                                duration_ms: t.duration_ms,
+                                                path: t.path,
+                                                stream_url: None,
+                                                provider_ref: None,
+                                                album: t.album,
+                                                thumbnail_url: t.thumbnail_url,
+                                                recommended: true,
+                                            },
+                                        ))
+                                    })
+                                    .collect();
+                                scored.sort_by_key(|a| std::cmp::Reverse(a.0));
+                                let local_pool: Vec<_> = scored
+                                    .into_iter()
+                                    .take(8)
+                                    .map(|(_, q)| {
+                                        let id = q.id;
+                                        let title = q.title.clone();
+                                        let artist = q.artist.clone();
+                                        let album = q.album.clone();
+                                        (q, id, title, artist, album)
+                                    })
+                                    .collect();
+                                if !local_pool.is_empty() {
+                                    pools.push((0.95, local_pool));
+                                }
+                            }
+
+                            // 2) Streaming radio pools across diverse playlist seeds (when provider enabled).
+                            for (seed_item, weight) in chosen_seeds.into_iter().take(3) {
+                                let (provider, ref_id) = seed_item
+                                    .provider_ref
+                                    .clone()
+                                    .unwrap_or_else(|| ("youtube-music".to_string(), String::new()));
+                                let candidates = crate::providers::similar_tracks(
+                                    &db,
+                                    &provider,
+                                    &ref_id,
+                                    seed_item.artist.as_deref(),
+                                    &seed_item.title,
+                                    8,
+                                )
+                                .unwrap_or_default();
+                                if !candidates.is_empty() {
+                                    let pool: Vec<_> = candidates
+                                        .iter()
+                                        .map(|t| {
+                                            let mut q = crate::commands_impl::lazy_provider_item(
+                                                &provider, t,
+                                            );
+                                            q.recommended = true;
+                                            let id = q.id;
+                                            let title = q.title.clone();
+                                            let artist = q.artist.clone();
+                                            let album = q.album.clone();
+                                            (q, id, title, artist, album)
+                                        })
+                                        .collect();
+                                    pools.push((weight, pool));
+                                }
+                            }
+
+                            let blended = ranking::blend_and_diversify_recommendations(
+                                pools,
+                                &exclude_keys,
+                                active.artist.as_deref(),
+                                6,
+                            );
+                            if !blended.is_empty() {
+                                let _ = tx.send(crate::audio::AudioCommand::InjectSmartTracks {
+                                    generation,
+                                    items: blended,
+                                });
+                            }
+                        });
+                    },
+                ) as crate::audio::SmartShuffleResolver),
                 // On-demand lazy stream URL resolver: only fetches a transient audio
                 // URL (plus codec/bitrate/sample-rate metadata) for the single active track.
                 Some(Arc::new(move |provider: &str, track_id: &str| {
@@ -730,6 +936,7 @@ pub fn run() {
             commands::next_track,
             commands::previous_track,
             commands::set_shuffle,
+            commands::set_smart_shuffle,
             commands::set_repeat,
             commands::pause_playback,
             commands::resume_playback,

@@ -510,6 +510,7 @@ mod tests {
                 duration_ms: Some(210_000),
                 album: Some("Blue Tape".to_string()),
                 thumbnail_url: thumbnail_url.map(ToString::to_string),
+                recommended: false,
                 stream_url: None,
                 provider_ref: None,
                 path: String::new(),

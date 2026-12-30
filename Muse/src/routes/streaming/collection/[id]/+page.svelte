@@ -17,6 +17,7 @@
     providerPlayCollection,
   } from "$lib/services/tauri/providers";
   import { createPlaylistStore, refreshPlaylists } from "$lib/stores/playlists.svelte";
+  import { playback } from "$lib/stores/playback.svelte";
   import { toAppError } from "$lib/types/errors";
   import type { ProviderTrack } from "$lib/types/providers";
 
@@ -178,11 +179,20 @@
       saving = false;
     }
   }
+  const displayError = $derived(error ?? playback.error?.message ?? null);
+  const needsSettings = $derived(
+    Boolean(displayError && /settings|turned off|not configured|youtube music/i.test(displayError)),
+  );
 </script>
 
 <section class="collection-page">
-  {#if error}
-    <p class="error" role="alert">{error}</p>
+  {#if displayError}
+    <div class="error-banner" role="alert">
+      <span>{displayError}</span>
+      {#if needsSettings}
+        <a class="error-cta" href="/settings">Open Settings</a>
+      {/if}
+    </div>
   {/if}
 
   {#if loading}
@@ -433,13 +443,36 @@
     gap: 22px;
   }
 
-  .error {
+  .error-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
     padding: 12px 16px;
     border-radius: 14px;
     border: 1px solid rgba(255, 140, 140, 0.35);
     background: rgba(255, 100, 100, 0.14);
     color: #ffd9d9;
     font-size: 13px;
+  }
+
+  .error-cta {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: #f2f8ff;
+    color: #081522;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .error-cta:hover {
+    filter: brightness(1.06);
   }
 
   .hero {

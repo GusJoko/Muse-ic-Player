@@ -35,8 +35,8 @@ impl LyricsAssistMode {
     pub fn cache_key(self) -> &'static str {
         match self {
             Self::Romaji => "romaji_v2",
-            Self::Indonesian => "id_v2",
-            Self::English => "en_v2",
+            Self::Indonesian => "id_v3",
+            Self::English => "en_v3",
         }
     }
 }
@@ -136,19 +136,35 @@ fn build_translation(lines: &[String], target_lang: &str) -> Result<Vec<String>,
     let client = http_client()?;
     let mut out = vec![String::new(); lines.len()];
 
-    let non_empty: Vec<usize> = lines
-        .iter()
-        .enumerate()
-        .filter_map(|(i, l)| (!l.trim().is_empty()).then_some(i))
-        .collect();
+    // Deduplicate identical lyric lines (choruses repeat often) while preserving order.
+    let mut unique_texts: Vec<String> = Vec::new();
+    let mut text_to_indices: std::collections::HashMap<String, Vec<usize>> =
+        std::collections::HashMap::new();
+    for (i, line) in lines.iter().enumerate() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let key = trimmed.to_string();
+        let entry = text_to_indices.entry(key.clone());
+        if matches!(entry, std::collections::hash_map::Entry::Vacant(_)) {
+            unique_texts.push(key);
+        }
+        entry.or_default().push(i);
+    }
 
-    for chunk in non_empty.chunks(BATCH_SIZE) {
-        let chunk_texts: Vec<&str> = chunk.iter().map(|&i| lines[i].trim()).collect();
-        let translated = fetch_google_translate(&client, &chunk_texts, target_lang)?;
-        for (&orig_idx, tr) in chunk.iter().zip(translated) {
+    for chunk in unique_texts.chunks(BATCH_SIZE) {
+        let chunk_refs: Vec<&str> = chunk.iter().map(String::as_str).collect();
+        let translated = fetch_google_translate(&client, &chunk_refs, target_lang)?;
+        for (src, tr) in chunk.iter().zip(translated) {
             let cleaned = tr.trim();
-            if !cleaned.is_empty() && !cleaned.eq_ignore_ascii_case(lines[orig_idx].trim()) {
-                out[orig_idx] = cleaned.to_string();
+            if cleaned.is_empty() || cleaned.eq_ignore_ascii_case(src) {
+                continue;
+            }
+            if let Some(indices) = text_to_indices.get(src) {
+                for &orig_idx in indices {
+                    out[orig_idx] = cleaned.to_string();
+                }
             }
         }
     }
@@ -269,13 +285,50 @@ fn fetch_google_translit(client: &Client, batch: &[&str]) -> Result<Vec<String>,
     ))
 }
 
+/// Splits a paragraph-delimited (`\n\n`) translation back into one string per lyric line.
+/// Returns `None` if the upstream translator merged or split any paragraph, so the caller
+/// can safely subdivide the batch instead of silently shifting every subsequent line.
+fn split_translated_paragraphs(raw: &str, expected: usize) -> Option<Vec<String>> {
+    if expected == 0 {
+        return Some(Vec::new());
+    }
+    let normalized = raw.replace("\r\n", "\n");
+    if expected == 1 {
+        let one = normalized.split_whitespace().collect::<Vec<_>>().join(" ");
+        return Some(vec![one]);
+    }
+    let by_para: Vec<String> = normalized
+        .split("\n\n")
+        .map(|p| p.split_whitespace().collect::<Vec<_>>().join(" "))
+        .filter(|p| !p.is_empty())
+        .collect();
+    if by_para.len() == expected {
+        return Some(by_para);
+    }
+    let by_line: Vec<String> = normalized
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(ToString::to_string)
+        .collect();
+    if by_line.len() == expected {
+        return Some(by_line);
+    }
+    None
+}
+
 /// Calls public Google Translate `dt=t` endpoint to translate a batch of lyric lines.
+/// Uses paragraph breaks (`\n\n`) so neural MT does not merge adjacent lyric lines into
+/// one sentence, and automatically bisects any batch whose line count drifts.
 fn fetch_google_translate(
     client: &Client,
     batch: &[&str],
     target_lang: &str,
 ) -> Result<Vec<String>, AppError> {
-    let joined = batch.join("\n");
+    if batch.is_empty() {
+        return Ok(Vec::new());
+    }
+    let joined = batch.join("\n\n");
     let url = format!(
         "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl={}&dt=t&q={}",
         encode_query_component(target_lang),
@@ -314,17 +367,26 @@ fn fetch_google_translate(
         }
     }
 
-    let mut split: Vec<String> = translated_full
-        .split('\n')
-        .map(|s| s.trim().to_string())
-        .collect();
-    if split.len() > batch.len() {
-        split.truncate(batch.len());
+    if let Some(aligned) = split_translated_paragraphs(&translated_full, batch.len()) {
+        return Ok(aligned);
     }
-    while split.len() < batch.len() {
-        split.push(String::new());
+
+    // Never shift subsequent lines when Google merges/splits a sentence across newlines:
+    // bisect recursively until every translated line matches its source 1-to-1.
+    if batch.len() > 1 {
+        let mid = batch.len() / 2;
+        let mut left = fetch_google_translate(client, &batch[..mid], target_lang)?;
+        let right = fetch_google_translate(client, &batch[mid..], target_lang)?;
+        left.extend(right);
+        return Ok(left);
     }
-    Ok(split)
+
+    Ok(vec![
+        translated_full
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" "),
+    ])
 }
 
 fn has_non_latin(text: &str) -> bool {
@@ -613,5 +675,20 @@ mod tests {
         assert_eq!(lines[1], "Kawazoi no hodou o iku");
         assert_eq!(lines[2], "Yomi owari made ato 2 peeji");
         assert!(split_delimited_romaji("one merged paragraph without delimiter", 3).is_none());
+    }
+
+    #[test]
+    fn translated_paragraphs_stay_aligned_and_reject_merged_batches() {
+        let ok = "Kacamata hitam di dalam ruangan\n\nLampu di lantai dan keringat di dinding\n\nKandang dan tiang";
+        let aligned = split_translated_paragraphs(ok, 3).unwrap();
+        assert_eq!(aligned[0], "Kacamata hitam di dalam ruangan");
+        assert_eq!(aligned[1], "Lampu di lantai dan keringat di dinding");
+        assert_eq!(aligned[2], "Kandang dan tiang");
+
+        // When Google merges two lines into one sentence, return None so caller bisects
+        // instead of shifting every line below it off by one.
+        let merged =
+            "Kacamata hitam di dalam ruangan\n\nHentikan pencarian jiwa Anda atau tunda lagi";
+        assert!(split_translated_paragraphs(merged, 3).is_none());
     }
 }

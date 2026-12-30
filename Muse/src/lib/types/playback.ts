@@ -12,6 +12,8 @@ export interface QueueItem {
   /** Optional: the backend omits these when a stream carries no artwork. */
   album?: string | null;
   thumbnailUrl?: string | null;
+  /** True when injected into the queue by Smart Shuffle based on playlist taste. */
+  recommended?: boolean;
 }
 
 export interface PlaybackState {
@@ -22,6 +24,7 @@ export interface PlaybackState {
   durationMs: number;
   volume: number;
   shuffle: boolean;
+  smartShuffle: boolean;
   repeatMode: RepeatMode;
   queue: QueueItem[];
   queueIndex: number | null;

@@ -809,7 +809,6 @@
           <div class={{ "mix-row": true, active: playback.state.trackId === track.id }}>
             <button type="button" class="mix-hit" onclick={() => void playList(recentTracks, index)}>
               <span class="mix-cover">
-                <Icon name="music" size={16} />
                 <TrackArtwork {track} />
                 <span class="mix-play-overlay" aria-hidden="true">
                   <Icon name="play" size={15} />
