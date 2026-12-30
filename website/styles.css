@@ -225,6 +225,7 @@ button:focus-visible {
   }
 }
 
+/* Live Island Drawer: display controlled cleanly; GSAP animates reveal when .has-gsap is active */
 .live-island-drawer {
   position: absolute;
   top: calc(100% + 8px);
@@ -238,10 +239,22 @@ button:focus-visible {
   display: none;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+  transform-origin: 50% 0%;
 }
 
 .live-island.is-open .live-island-drawer {
   display: grid;
+}
+
+.has-gsap .exploded-stack,
+.has-gsap .exp-layer {
+  transition: none;
+}
+
+.island-chapter-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
 }
 
 .island-jump {
@@ -890,6 +903,11 @@ h3 {
   height: auto;
   border-radius: var(--radius-card);
   box-shadow: 0 24px 56px var(--shadow-neutral);
+  transition: transform 420ms var(--ease);
+}
+
+.plate:hover img {
+  transform: translateY(-3px);
 }
 
 .plate figcaption {
