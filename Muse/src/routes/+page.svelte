@@ -21,7 +21,7 @@
     onRecentlyPlayedChanged,
   } from "$lib/services/tauri/library";
   import { getForYouRecommendations } from "$lib/services/tauri/stats";
-  import { pausePlayback, resumePlayback } from "$lib/services/tauri/playback";
+  import { pausePlayback, playTrack, resumePlayback } from "$lib/services/tauri/playback";
   import { favorites, toggleFavorite } from "$lib/stores/favorites.svelte";
   import { cancelScan, library } from "$lib/stores/library.svelte";
   import { playback, playList, runPlaybackCommand } from "$lib/stores/playback.svelte";
@@ -235,7 +235,7 @@
       void runPlaybackCommand(() => (isPlaying ? pausePlayback() : resumePlayback()));
       return;
     }
-    void playList(recentlyPlayed, index);
+    void runPlaybackCommand(() => playTrack(target.id));
   }
 
   onMount(() => {

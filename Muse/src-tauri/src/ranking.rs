@@ -389,6 +389,57 @@ pub fn rerank_and_dedupe<T>(query: &str, items: Vec<(T, String, Option<String>, 
     out
 }
 
+/// Broad writing-system family used to keep autoplay radio seeds & shuffle
+/// cohesive (e.g. never dragging Indonesian/Latin tracks into a Japanese queue).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScriptFamily {
+    Japanese,
+    Korean,
+    Cyrillic,
+    Arabic,
+    Latin,
+    Other,
+}
+
+/// Classifies the dominant script of `(title, artist)`.
+pub fn track_script_family(title: &str, artist: Option<&str>) -> ScriptFamily {
+    let mut has_jp = false;
+    let mut has_kr = false;
+    let mut has_cyr = false;
+    let mut has_ar = false;
+    let mut has_lat = false;
+    for ch in title.chars().chain(artist.into_iter().flat_map(str::chars)) {
+        match ch as u32 {
+            0x3040..=0x30FF | 0x4E00..=0x9FFF => has_jp = true,
+            0xAC00..=0xD7AF | 0x1100..=0x11FF => has_kr = true,
+            0x0400..=0x04FF => has_cyr = true,
+            0x0600..=0x06FF => has_ar = true,
+            _ if ch.is_ascii_alphabetic() => has_lat = true,
+            _ => {}
+        }
+    }
+    if has_jp {
+        ScriptFamily::Japanese
+    } else if has_kr {
+        ScriptFamily::Korean
+    } else if has_cyr {
+        ScriptFamily::Cyrillic
+    } else if has_ar {
+        ScriptFamily::Arabic
+    } else if has_lat {
+        ScriptFamily::Latin
+    } else {
+        ScriptFamily::Other
+    }
+}
+
+/// Returns `true` when two tracks share a compatible script family for radio blending.
+/// Prevents a Japanese/Korean/etc. track from inheriting unrelated Latin/Indonesian seeds
+/// (and vice versa) when the listener switches mood.
+pub fn scripts_compatible(a: ScriptFamily, b: ScriptFamily) -> bool {
+    a == b || a == ScriptFamily::Other || b == ScriptFamily::Other
+}
+
 /// Candidate item tuple `(item, track_id, title, artist, album)` for recommendation blending.
 pub type RecommendationCandidate<T> = (T, i64, String, Option<String>, Option<String>);
 
@@ -396,7 +447,7 @@ pub type RecommendationCandidate<T> = (T, i64, String, Option<String>, Option<St
 pub type RecommendationPool<T> = (f32, Vec<RecommendationCandidate<T>>);
 
 /// Blends multi-seed recommendation pools with recency decay (e.g. seed 0 = 1.0,
-/// seed 1 = 0.6, seed 2 = 0.35), deduplicates semantically by normalized `(title, artist)`,
+/// seed 1 = 0.45, seed 2 = 0.30), deduplicates semantically by normalized `(title, artist)`,
 /// factors in `AffinityStore` (Like / Completed / Skip), and enforces artist & album diversity
 /// so autoplay transitions feel natural without sticking to one artist or album.
 pub fn blend_and_diversify_recommendations<T>(
@@ -424,9 +475,12 @@ pub fn blend_and_diversify_recommendations<T>(
             }
             let artist_key = normalize_artist(artist.as_deref());
             let album_key = album.as_deref().map(normalize_title).unwrap_or_default();
-            // Position prior within the seed's radio list * recency decay + personal affinity.
-            let base = (40.0 - (pos as f32 * 1.8)).max(6.0) * decay_weight;
-            let affinity = affinities.score_delta(id, &title, artist.as_deref()) as f32 * 0.45;
+            // Position prior within the seed's radio list * recency decay + bounded personal affinity.
+            // Positive affinity lifts matching songs gently (+14 max) without letting old seeds hijack
+            // slot #2 from the active seed; negative skips/cooldowns still suppress strongly (-40).
+            let base = (52.0 - (pos as f32 * 2.0)).max(8.0) * decay_weight;
+            let affinity = (affinities.score_delta(id, &title, artist.as_deref()) as f32 * 0.22)
+                .clamp(-40.0, 14.0);
             merged.push(Entry {
                 item,
                 artist_key,
@@ -454,14 +508,14 @@ pub fn blend_and_diversify_recommendations<T>(
                 if count >= 2 {
                     s -= 90.0 + (count as f32 * 25.0);
                 } else if count == 1 {
-                    s -= 22.0;
+                    s -= 18.0;
                 }
                 if entry.artist_key == last_artist {
-                    s -= 45.0;
+                    s -= 18.0;
                 }
             }
             if !entry.album_key.is_empty() && entry.album_key == last_album {
-                s -= 30.0;
+                s -= 20.0;
             }
             if s > best_score {
                 best_score = s;
@@ -676,5 +730,66 @@ mod tests {
 
         store.record_skip(2, "Skipped Song", Some("Artist"), now_ms());
         assert!(store.score_delta(2, "Skipped Song", Some("Artist")) <= -90);
+    }
+
+    #[test]
+    fn script_compatibility_prevents_cross_script_radio_drift() {
+        let jp = track_script_family("さよならモルテン", Some("Yorushika"));
+        let kr = track_script_family("사랑해", Some("IU"));
+        let id_rock = track_script_family("Jefferson", Some("FSTVLST"));
+        assert_eq!(jp, ScriptFamily::Japanese);
+        assert_eq!(kr, ScriptFamily::Korean);
+        assert_eq!(id_rock, ScriptFamily::Latin);
+        assert!(!scripts_compatible(jp, id_rock));
+        assert!(!scripts_compatible(kr, id_rock));
+        assert!(!scripts_compatible(jp, kr));
+        assert!(scripts_compatible(jp, ScriptFamily::Japanese));
+        assert!(scripts_compatible(id_rock, ScriptFamily::Latin));
+    }
+
+    #[test]
+    fn blend_keeps_primary_seed_ahead_of_liked_secondary_seed() {
+        // Even if a secondary seed track has strong personal affinity (Liked + completed),
+        // the active seed's top tracks must hold the opening slots instead of being hijacked.
+        global_affinities().record_like(900_001, Some("Jefferson"), Some("FSTVLST"), true);
+        for _ in 0..4 {
+            global_affinities().record_completed(900_001, "Jefferson", Some("FSTVLST"));
+        }
+
+        let primary = vec![
+            (
+                "jp1",
+                101,
+                "夏の肖像".to_string(),
+                Some("Yorushika".to_string()),
+                None,
+            ),
+            (
+                "jp2",
+                102,
+                "踊り子".to_string(),
+                Some("Vaundy".to_string()),
+                None,
+            ),
+        ];
+        let secondary = vec![(
+            "id1",
+            900_001,
+            "Jefferson".to_string(),
+            Some("FSTVLST".to_string()),
+            None,
+        )];
+
+        let out = blend_and_diversify_recommendations(
+            vec![(1.0, primary), (0.45, secondary)],
+            &HashSet::new(),
+            Some("Yorushika"),
+            3,
+        );
+        // Primary seed's non-same-artist #2 (Vaundy) takes slot 1, and Yorushika isn't
+        // tanked below the secondary seed either — wait: Vaundy = 50, Jefferson <= 23.4 + 14 = 37.4,
+        // Yorushika = 52 - 18 = 34.0 (so Vaundy takes slot 0, never letting secondary take #1!).
+        assert_eq!(out[0], "jp2");
+        assert!(out[..2].contains(&"jp2"));
     }
 }

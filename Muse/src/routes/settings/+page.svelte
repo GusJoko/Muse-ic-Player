@@ -781,7 +781,7 @@
 
       <div class="row">
         <div class="copy">
-          <span class="label">Muse v{updatesStore.result?.currentVersion ?? "0.1.4"}</span>
+          <span class="label">Muse v{updatesStore.result?.currentVersion ?? "0.1.5"}</span>
           {#if updatesStore.checking}
             <span class="hint">Checking GitHub Releases…</span>
           {:else if updatesStore.error}
@@ -842,7 +842,7 @@
 
   {#if activeTab === "all"}
     <footer class="about-foot">
-      <span>Muse v{updatesStore.result?.currentVersion ?? "0.1.4"} · GPL-3.0 · Created by</span>
+      <span>Muse v{updatesStore.result?.currentVersion ?? "0.1.5"} · GPL-3.0 · Created by</span>
       <button
         type="button"
         class="foot-link"

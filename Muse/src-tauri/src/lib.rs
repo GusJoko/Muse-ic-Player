@@ -567,20 +567,77 @@ pub fn run() {
                             }
                         }
 
-                        // 2) Multi-seed streaming radio with recency decay:
-                        //    Seed 0 (current): weight 1.0 (up to 12)
-                        //    Seed 1 (previous completed): weight 0.60 (up to 6)
-                        //    Seed 2 (2nd previous completed): weight 0.35 (up to 4)
-                        let mut seed_specs: Vec<(crate::state::QueueItem, f32, usize)> =
-                            vec![(item.clone(), 1.0, 12)];
-                        if let Some(s1) = extra_seeds.first() {
-                            seed_specs.push((s1.clone(), 0.60, 6));
+                        // 2) Vibe-aware streaming radio:
+                        //    Always fetch the active track's radio first (weight 1.0, up to 14).
+                        //    Only blend recently completed extra seeds (weights 0.45 & 0.30) when
+                        //    they share the active track's script family AND either overlap with
+                        //    the active radio's artists (proving same musical neighborhood) or
+                        //    when the primary seed returned too few tracks (< 6).
+                        let active_script =
+                            ranking::track_script_family(&item.title, item.artist.as_deref());
+                        let active_artist = ranking::normalize_artist(item.artist.as_deref());
+
+                        let (primary_provider, primary_ref_id) = item
+                            .provider_ref
+                            .clone()
+                            .unwrap_or_else(|| ("youtube-music".to_string(), String::new()));
+                        let primary_candidates = crate::providers::similar_tracks(
+                            &db,
+                            &primary_provider,
+                            &primary_ref_id,
+                            item.artist.as_deref(),
+                            &item.title,
+                            14,
+                        )
+                        .unwrap_or_default();
+
+                        let mut primary_artists: std::collections::HashSet<String> =
+                            std::collections::HashSet::new();
+                        if !active_artist.is_empty() {
+                            primary_artists.insert(active_artist);
                         }
-                        if let Some(s2) = extra_seeds.get(1) {
-                            seed_specs.push((s2.clone(), 0.35, 4));
+                        if !primary_candidates.is_empty() {
+                            let pool: Vec<_> = primary_candidates
+                                .iter()
+                                .map(|t| {
+                                    let q = crate::commands_impl::lazy_provider_item(
+                                        &primary_provider,
+                                        t,
+                                    );
+                                    let a = ranking::normalize_artist(q.artist.as_deref());
+                                    if !a.is_empty() {
+                                        primary_artists.insert(a);
+                                    }
+                                    let id = q.id;
+                                    let title = q.title.clone();
+                                    let artist = q.artist.clone();
+                                    let album = q.album.clone();
+                                    (q, id, title, artist, album)
+                                })
+                                .collect();
+                            pools.push((1.0, pool));
                         }
 
-                        for (seed_item, decay_weight, fetch_limit) in seed_specs {
+                        let primary_count = primary_candidates.len();
+                        let extra_weights = [(0.45f32, 6usize), (0.30, 4)];
+                        for (seed_item, (decay_weight, fetch_limit)) in
+                            extra_seeds.iter().zip(extra_weights)
+                        {
+                            let seed_script = ranking::track_script_family(
+                                &seed_item.title,
+                                seed_item.artist.as_deref(),
+                            );
+                            if !ranking::scripts_compatible(active_script, seed_script) {
+                                continue;
+                            }
+                            let seed_artist_norm =
+                                ranking::normalize_artist(seed_item.artist.as_deref());
+                            let in_neighborhood = !seed_artist_norm.is_empty()
+                                && primary_artists.contains(&seed_artist_norm);
+                            if primary_count >= 6 && !in_neighborhood {
+                                continue;
+                            }
+
                             let (provider, ref_id) = seed_item
                                 .provider_ref
                                 .clone()
@@ -598,7 +655,8 @@ pub fn run() {
                                 let pool: Vec<_> = candidates
                                     .iter()
                                     .map(|t| {
-                                        let q = crate::commands_impl::lazy_provider_item(&provider, t);
+                                        let q =
+                                            crate::commands_impl::lazy_provider_item(&provider, t);
                                         let id = q.id;
                                         let title = q.title.clone();
                                         let artist = q.artist.clone();
