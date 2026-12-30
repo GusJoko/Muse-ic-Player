@@ -13,8 +13,10 @@ use serde_json::{Value, json};
 
 use crate::state::{PlaybackState, PlaybackStatus};
 
-/// Default Discord Application ID for Muse Rich Presence (set by the user in Settings).
-const DEFAULT_CLIENT_ID: &str = "";
+/// Public Discord Application ID for Muse Rich Presence (non-secret identifier).
+const DEFAULT_CLIENT_ID: &str = "1587692627770347584";
+/// Art asset key uploaded under Rich Presence -> Art Assets in the Discord Developer Portal.
+const DEFAULT_LOGO_ASSET: &str = "muse-logo";
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -318,7 +320,8 @@ fn build_activity_payload(state: &PlaybackState) -> Value {
         "instance": false,
     });
 
-    // Attach album cover URL when available (Discord renders HTTPS URLs directly in large_image).
+    // Attach album cover URL when available (Discord renders HTTPS URLs directly in large_image);
+    // fall back to the bundled `muse-logo` art asset for offline/local tracks.
     let thumb = active
         .and_then(|q| q.thumbnail_url.as_deref())
         .filter(|u| u.starts_with("https://"));
@@ -326,9 +329,12 @@ fn build_activity_payload(state: &PlaybackState) -> Value {
         activity["assets"] = json!({
             "large_image": url,
             "large_text": album_label,
+            "small_image": DEFAULT_LOGO_ASSET,
+            "small_text": "Muse",
         });
     } else {
         activity["assets"] = json!({
+            "large_image": DEFAULT_LOGO_ASSET,
             "large_text": album_label,
         });
     }
@@ -482,5 +488,54 @@ impl DiscordPipe {
         self.file.read_exact(&mut body).map_err(|e| e.to_string())?;
         let val = serde_json::from_slice(&body).unwrap_or(Value::Null);
         Ok((op, val))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::state::QueueItem;
+
+    fn sample_state(thumbnail_url: Option<&str>) -> PlaybackState {
+        PlaybackState {
+            status: PlaybackStatus::Playing,
+            track_id: Some(1),
+            duration_ms: 210_000,
+            position_ms: 30_000,
+            queue_index: Some(0),
+            queue: vec![QueueItem {
+                id: 1,
+                title: "Night Drive".to_string(),
+                artist: Some("Overnight".to_string()),
+                duration_ms: Some(210_000),
+                album: Some("Blue Tape".to_string()),
+                thumbnail_url: thumbnail_url.map(ToString::to_string),
+                stream_url: None,
+                provider_ref: None,
+                path: String::new(),
+            }],
+            ..PlaybackState::default()
+        }
+    }
+
+    #[test]
+    fn default_client_id_is_numeric_snowflake() {
+        assert!(!DEFAULT_CLIENT_ID.is_empty());
+        assert!(DEFAULT_CLIENT_ID.chars().all(|c| c.is_ascii_digit()));
+    }
+
+    #[test]
+    fn payload_uses_muse_logo_for_local_and_small_badge_for_streaming() {
+        let local_payload = build_activity_payload(&sample_state(None));
+        assert_eq!(local_payload["assets"]["large_image"], DEFAULT_LOGO_ASSET);
+        assert_eq!(local_payload["details"], "Night Drive");
+
+        let stream_payload =
+            build_activity_payload(&sample_state(Some("https://example.com/art.jpg")));
+        assert_eq!(
+            stream_payload["assets"]["large_image"],
+            "https://example.com/art.jpg"
+        );
+        assert_eq!(stream_payload["assets"]["small_image"], DEFAULT_LOGO_ASSET);
     }
 }
