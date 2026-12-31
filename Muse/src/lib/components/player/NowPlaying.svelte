@@ -392,8 +392,9 @@
   }
 
   /**
-   * Renders the ambient backdrop onto a tiny 48×48 <canvas> once per track change.
-   * Bilinear GPU upscaling + a light 18px blur matches blur(76px) while cutting VRAM & GPU fill-rate.
+   * Paints a crisp 1:1 48×48 ambient canvas once per track change (~9 KB VRAM).
+   * Combined with `object-fit: cover` and a soft blur, the artwork silhouette stays
+   * naturally proportioned (never stretched wide) without over-saturating into flat color.
    */
   function paintAmbient(src: string | null) {
     return (canvas: HTMLCanvasElement) => {
@@ -411,7 +412,7 @@
         const sx = (img.naturalWidth - side) / 2;
         const sy = (img.naturalHeight - side) / 2;
         ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "low";
+        ctx.imageSmoothingQuality = "medium";
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(img, sx, sy, side, side, 0, 0, canvas.width, canvas.height);
       };
@@ -994,7 +995,7 @@
   }
 
   .now-playing.morphing .ambient-layer {
-    filter: blur(10px) saturate(1.4) brightness(0.72);
+    filter: blur(14px) saturate(1.18) brightness(0.8);
   }
 
   .now-playing:not(.open) .ambient-wrap {
@@ -1059,20 +1060,22 @@
       #081522;
   }
 
-  /* Vivid 48x48 canvas glow stretched over the Blue Liquid Glass palette: ~9 KB VRAM, light 18px blur. */
+  /* Soft frosted artwork silhouette: 48x48 canvas with object-fit: cover keeps 1:1 proportions. */
   .ambient-layer {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    opacity: 0.54;
-    filter: blur(18px) saturate(1.55) brightness(0.92);
-    transform: scale(1.18);
+    object-fit: cover;
+    object-position: center;
+    opacity: 0.68;
+    filter: blur(22px) saturate(1.22) brightness(0.86);
+    transform: scale(1.1);
   }
 
   .ambient-layer.no-blend {
-    opacity: 0.36;
-    filter: blur(10px) saturate(1.3) brightness(0.82);
+    opacity: 0.45;
+    filter: blur(16px) saturate(1.15) brightness(0.82);
   }
 
   .vignette {
@@ -1135,7 +1138,7 @@
     min-height: 0;
     max-height: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 424px);
+    grid-template-columns: minmax(0, 384px);
     justify-content: center;
     align-items: center;
     gap: clamp(24px, 4.5vw, 60px);
@@ -1143,11 +1146,11 @@
     width: 100%;
     margin: 0 auto;
     padding: clamp(6px, 1.2vh, 12px) 0;
-    overflow: hidden;
+    overflow: visible;
   }
 
   .stage-grid.split {
-    grid-template-columns: minmax(280px, 404px) minmax(0, 1fr);
+    grid-template-columns: minmax(270px, 368px) minmax(0, 1fr);
     justify-content: stretch;
   }
 
@@ -1156,9 +1159,9 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: clamp(10px, 1.8vh, 16px);
-    padding: clamp(14px, 2.2vh, 24px);
-    border-radius: clamp(22px, 3vh, 32px);
+    gap: clamp(10px, 1.6vh, 14px);
+    padding: clamp(14px, 2vh, 20px);
+    border-radius: clamp(22px, 2.8vh, 28px);
     min-width: 0;
     max-height: 100%;
   }
@@ -1186,7 +1189,7 @@
 
   .artwork-hero {
     aspect-ratio: 1 / 1;
-    width: min(100%, clamp(160px, calc(100vh - 390px), 356px));
+    width: min(100%, clamp(160px, calc(100vh - 365px), 344px));
     margin-inline: auto;
     border-radius: 20px;
     overflow: hidden;
@@ -1266,8 +1269,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    flex: 0 1 auto;
     min-width: 0;
-    max-width: 100%;
+    max-width: 55%;
     transition: color var(--duration-fast) ease;
   }
 
@@ -1296,6 +1300,7 @@
   }
 
   .meta .album-text {
+    flex: 1 1 0%;
     color: var(--color-text-muted);
   }
 

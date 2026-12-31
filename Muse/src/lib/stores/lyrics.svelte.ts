@@ -23,7 +23,7 @@ import {
   translateLyrics,
   type LyricsAssistMode,
 } from "$lib/services/tauri/lyrics";
-import { setIslandLyricsOffset } from "$lib/services/tauri/island";
+import { onIslandLyricsOffset, setIslandLyricsOffset } from "$lib/services/tauri/island";
 import { toAppError, type AppError } from "$lib/types/errors";
 import type { LyricsDoc, LyricsSource, LyricsSourceSetting } from "$lib/types/lyrics";
 import { playback } from "$lib/stores/playback.svelte";
@@ -254,6 +254,21 @@ export function initLyrics(options: { allowNetwork: boolean }): void {
   started = true;
   allowNetwork = options.allowNetwork;
   void onLyricsUpdated(handleDoc);
+  void onIslandLyricsOffset(({ trackId, offsetMs }) => {
+    const key = String(trackId);
+    const clamped = clampOffsetMs(offsetMs);
+    if (clamped === 0) {
+      if (key in lyrics.offsets) {
+        const rest = { ...lyrics.offsets };
+        delete rest[key];
+        lyrics.offsets = rest;
+        writeOffsets(lyrics.offsets);
+      }
+    } else if (lyrics.offsets[key] !== clamped) {
+      lyrics.offsets = { ...lyrics.offsets, [key]: clamped };
+      writeOffsets(lyrics.offsets);
+    }
+  });
   $effect.root(() => {
     $effect(() => {
       void playback.state.trackId;

@@ -172,6 +172,9 @@ mod win32_impl {
         DotLyrics,
         LyricPrev,
         LyricNext,
+        OffsetMinus,
+        OffsetReset,
+        OffsetPlus,
     }
 
     #[derive(Debug, Clone, Copy)]
@@ -836,6 +839,21 @@ mod win32_impl {
                         HitZone::QuickTuck
                     } else if layout.collapse_btn.contains(lx, ly) {
                         HitZone::Collapse
+                    } else if self.pane == Pane::Lyrics
+                        && self.synced_lyrics().is_some()
+                        && layout.offset_minus.contains(lx, ly)
+                    {
+                        HitZone::OffsetMinus
+                    } else if self.pane == Pane::Lyrics
+                        && self.synced_lyrics().is_some()
+                        && layout.offset_reset.contains(lx, ly)
+                    {
+                        HitZone::OffsetReset
+                    } else if self.pane == Pane::Lyrics
+                        && self.synced_lyrics().is_some()
+                        && layout.offset_plus.contains(lx, ly)
+                    {
+                        HitZone::OffsetPlus
                     } else if layout.open_main.contains(lx, ly) {
                         HitZone::OpenMain
                     } else if layout.dot_song_hit.contains(lx, ly) {
@@ -1100,12 +1118,39 @@ mod win32_impl {
                         }
                     }
                 }
+                HitZone::OffsetMinus => {
+                    self.adjust_lyrics_offset(Some(-500));
+                }
+                HitZone::OffsetReset => {
+                    self.adjust_lyrics_offset(None);
+                }
+                HitZone::OffsetPlus => {
+                    self.adjust_lyrics_offset(Some(500));
+                }
                 HitZone::None => {
                     if self.stage == Stage::Pill {
                         self.set_stage(Stage::Expanded, true);
                     }
                 }
             }
+        }
+
+        fn adjust_lyrics_offset(&mut self, delta_ms: Option<i64>) {
+            let next = match delta_ms {
+                Some(delta) => (self.lyrics_offset_ms + delta).clamp(-30_000, 30_000),
+                None => 0,
+            };
+            self.lyrics_offset_ms = next;
+            if let Ok(mut guard) = self.shared.lock() {
+                guard.lyrics_offset_ms = next;
+            }
+            if let Some(track_id) = self.playback.track_id {
+                let _ = self.app.emit(
+                    "island-lyrics-offset",
+                    serde_json::json!({ "trackId": track_id, "offsetMs": next }),
+                );
+            }
+            self.paint();
         }
 
         fn switch_pane(&mut self, next: Pane) {
@@ -1596,8 +1641,14 @@ mod win32_impl {
                     (8.0 + expand_t) * s,
                     s,
                 );
+                let show_offset_ctrl = self.pane == Pane::Lyrics && lyrics_lines.is_some();
                 let tx = art_x + art_size + 10.0 * s;
-                let tw = (layout.tuck_btn.x * s - tx - 8.0 * s).max(60.0 * s);
+                let right_edge_x = if show_offset_ctrl {
+                    layout.offset_pill.x
+                } else {
+                    layout.tuck_btn.x
+                };
+                let tw = (right_edge_x * s - tx - 8.0 * s).max(60.0 * s);
                 draw_text(
                     gfx,
                     &title,
@@ -1645,6 +1696,118 @@ mod win32_impl {
 
                 // Only draw Expanded controls & body once fade-in begins (clipped cleanly inside notch).
                 if exp_alpha > 0.02 {
+                    // Compact Lyric Timing pill (− | 0.0s | +) on the Lyrics pane header
+                    if show_offset_ctrl {
+                        let p = layout.offset_pill;
+                        fill_pill(
+                            gfx,
+                            p.x * s,
+                            p.y * s,
+                            p.w * s,
+                            p.h * s,
+                            mul_alpha(0x18FFFFFF, exp_alpha),
+                        );
+                        if self.hover_zone == HitZone::OffsetMinus {
+                            let r = layout.offset_minus;
+                            fill_pill(
+                                gfx,
+                                (r.x + 1.5) * s,
+                                (r.y + 1.5) * s,
+                                (r.w - 3.0) * s,
+                                (r.h - 3.0) * s,
+                                mul_alpha(0x28FFFFFF, exp_alpha),
+                            );
+                        } else if self.hover_zone == HitZone::OffsetReset {
+                            let r = layout.offset_reset;
+                            fill_pill(
+                                gfx,
+                                r.x * s,
+                                (r.y + 1.5) * s,
+                                r.w * s,
+                                (r.h - 3.0) * s,
+                                mul_alpha(0x24FFFFFF, exp_alpha),
+                            );
+                        } else if self.hover_zone == HitZone::OffsetPlus {
+                            let r = layout.offset_plus;
+                            fill_pill(
+                                gfx,
+                                (r.x + 1.5) * s,
+                                (r.y + 1.5) * s,
+                                (r.w - 3.0) * s,
+                                (r.h - 3.0) * s,
+                                mul_alpha(0x28FFFFFF, exp_alpha),
+                            );
+                        }
+                        let off_sec = self.lyrics_offset_ms as f32 / 1000.0;
+                        let off_label = if self.lyrics_offset_ms == 0 {
+                            "0.0s".to_string()
+                        } else if self.lyrics_offset_ms > 0 {
+                            format!("+{off_sec:.1}s")
+                        } else {
+                            format!("{off_sec:.1}s")
+                        };
+                        let m = layout.offset_minus;
+                        draw_text(
+                            gfx,
+                            "−",
+                            m.x * s,
+                            (m.y + 2.0) * s,
+                            m.w * s,
+                            (m.h - 4.0) * s,
+                            12.0 * s,
+                            true,
+                            mul_alpha(
+                                if self.hover_zone == HitZone::OffsetMinus {
+                                    0xFFFFFFFF
+                                } else {
+                                    0xFFD0DCEB
+                                },
+                                exp_alpha,
+                            ),
+                            StringAlignmentCenter,
+                        );
+                        let c = layout.offset_reset;
+                        draw_text(
+                            gfx,
+                            &off_label,
+                            c.x * s,
+                            (c.y + 3.5) * s,
+                            c.w * s,
+                            (c.h - 6.0) * s,
+                            10.0 * s,
+                            self.lyrics_offset_ms != 0,
+                            mul_alpha(
+                                if self.lyrics_offset_ms != 0 {
+                                    0xFF38BDF8
+                                } else {
+                                    0xFFB0C0D4
+                                },
+                                exp_alpha,
+                            ),
+                            StringAlignmentCenter,
+                        );
+                        let pl = layout.offset_plus;
+                        draw_text(
+                            gfx,
+                            "+",
+                            pl.x * s,
+                            (pl.y + 2.0) * s,
+                            pl.w * s,
+                            (pl.h - 4.0) * s,
+                            12.0 * s,
+                            true,
+                            mul_alpha(
+                                if self.hover_zone == HitZone::OffsetPlus {
+                                    0xFFFFFFFF
+                                } else {
+                                    0xFFD0DCEB
+                                },
+                                exp_alpha,
+                            ),
+                            StringAlignmentCenter,
+                        );
+                    }
+
                     // Top-right Quick Tuck (−) and Collapse (^) buttons
                     draw_circle_btn_alpha(
                         gfx,
@@ -2136,6 +2299,10 @@ mod win32_impl {
         dot_lyrics_hit: FRect,
         lyric_prev_hit: FRect,
         lyric_next_hit: FRect,
+        offset_pill: FRect,
+        offset_minus: FRect,
+        offset_reset: FRect,
+        offset_plus: FRect,
     }
 
     impl ExpandedLayout {
@@ -2159,6 +2326,30 @@ mod win32_impl {
                 y: 14.0,
                 w: 24.0,
                 h: 24.0,
+            };
+            let offset_pill = FRect {
+                x: tuck_btn.x - 86.0,
+                y: 14.0,
+                w: 80.0,
+                h: 24.0,
+            };
+            let offset_minus = FRect {
+                x: offset_pill.x,
+                y: offset_pill.y,
+                w: 22.0,
+                h: offset_pill.h,
+            };
+            let offset_reset = FRect {
+                x: offset_pill.x + 22.0,
+                y: offset_pill.y,
+                w: 36.0,
+                h: offset_pill.h,
+            };
+            let offset_plus = FRect {
+                x: offset_pill.x + 58.0,
+                y: offset_pill.y,
+                w: 22.0,
+                h: offset_pill.h,
             };
             let open_main = FRect {
                 x: pad - 2.0,
@@ -2297,6 +2488,10 @@ mod win32_impl {
                 dot_lyrics_hit,
                 lyric_prev_hit,
                 lyric_next_hit,
+                offset_pill,
+                offset_minus,
+                offset_reset,
+                offset_plus,
             }
         }
     }

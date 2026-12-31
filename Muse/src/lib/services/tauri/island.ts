@@ -38,3 +38,11 @@ export function openMainRoute(path: string): Promise<void> {
 export function onNavigateTo(handler: (path: string) => void): Promise<UnlistenFn> {
   return listen<string>("navigate-to", (event) => handler(event.payload));
 }
+
+export function onIslandLyricsOffset(
+  handler: (payload: { trackId: number; offsetMs: number }) => void,
+): Promise<UnlistenFn> {
+  return listen<{ trackId: number; offsetMs: number }>("island-lyrics-offset", (event) =>
+    handler(event.payload),
+  );
+}
